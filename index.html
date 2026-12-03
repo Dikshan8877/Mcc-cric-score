@@ -1,1 +1,632 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>MEGHAUNA CRICKET CLUB — Live Scoring & Broadcast Studio</title>
+  <style>
+    /* =========================================================================
+       1. PURE SELF-CONTAINED DESIGN SYSTEM (ZERO EXTERNAL CDN DEPENDENCIES)
+       Guaranteed to render with zero black-screen issues on Android WebViews,
+       Offline File Manager Previews, Chrome, CameraFi, PRISM & OBS Studio.
+       ========================================================================= */
+    :root {
+      --bg-app: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-alt: #162038;
+      --bg-input: #080d1a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --blue: #2563eb;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --rose: #e11d48;
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: "Arial Narrow", "Impact", "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: auto !important;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    body.overlay-clean-mode {
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #fff;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold-light);
+    }
+
+    /* Layout Helpers */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px 92px 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-gold {
+      background: linear-gradient(135deg, #111b33 0%, #0d1528 60%, #1c1917 100%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .row { display: flex; align-items: center; }
+    .between { display: flex; align-items: center; justify-content: space-between; }
+    .wrap { flex-wrap: wrap; }
+    .gap-4 { gap: 4px; }
+    .gap-6 { gap: 6px; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    @media (min-width: 768px) {
+      .md-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .md-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .md-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+      .container { padding: 18px 20px 96px 20px; }
+    }
+
+    /* Native Mobile Top App Bar (Non-Sticky so it NEVER locks scrolling) */
+    .app-topbar {
+      background: linear-gradient(180deg, #0d1526 0%, #090e1a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    .app-topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .club-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fde047, #f59e0b, #ea580c);
+      color: #090d16;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      overflow: hidden;
+    }
+
+    .club-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .club-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .designer-credit {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin: 1px 0 0 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #090d16;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #052e16;
+    }
+
+    .btn-rose {
+      background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-dark {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+    }
+
+    .btn-outline-sky {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    /* Scoring Keypad Buttons */
+    .score-key {
+      padding: 12px 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #334155;
+      background: #0b1222;
+    }
+
+    .score-key .num {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .score-key .lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      margin-top: 3px;
+      opacity: 0.85;
+    }
+
+    .score-key-4 {
+      background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .score-key-6 {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border-color: #fef08a;
+      color: #090d16;
+    }
+
+    /* Native Mobile Bottom App Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: rgba(11, 17, 32, 0.98);
+      border-top: 1px solid #1e293b;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
+      box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.75);
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: #94a3b8;
+      border-radius: 11px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #090d16;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .nav-tab svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Typography & Badges */
+    .sec-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold-light);
+    }
+
+    .sec-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      margin: 2px 0 8px 0;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .ball-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .ball-4 { background: #2563eb; color: #fff; }
+    .ball-6 { background: #f59e0b; color: #090d16; }
+    .ball-w { background: #e11d48; color: #fff; }
+
+    /* Player Avatar */
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fbbf24;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Data Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 6px;
+      color: #94a3b8;
+      font-size: 10px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+    }
+
+    /* =========================================================================
+       TV BROADCAST OVERLAY MONITOR & 18 CUT DESIGNS
+       ========================================================================= */
+    .tv-monitor {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      border-radius: 16px;
+      border: 2px solid #334155;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .tv-monitor.fullscreen-live {
+      position: fixed;
+      inset: 0;
+      min-height: 100vh;
+      border: none;
+      border-radius: 0;
+      z-index: 9999;
+      padding: 18px;
+    }
+
+    .bg-stadium {
+      background:
+        radial-gradient(circle at 20% 12%, rgba(255, 250, 220, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 80% 12%, rgba(255, 250, 220, 0.35) 0%, transparent 45%),
+        radial-gradient(ellipse at 50% 85%, #15803d 0%, #14532d 45%, #052e16 80%, #020617 100%);
+    }
+
+    .bg-grid {
+      background-color: #0a0f1c;
+      background-image:
+        linear-gradient(45deg, #162033 25%, transparent 25%),
+        linear-gradient(-45deg, #162033 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #162033 75%),
+        linear-gradient(-45deg, transparent 75%, #162033 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .bg-chroma-green { background: #00b140 !important; }
+    .bg-chroma-blue { background: #0047bb !important; }
+    .bg-transparent-real { background: transparent !important; }
+
+    /* Broadcast Cut Polygon Shapes */
+    .cut-skew { clip-path: polygon(16px 0%, 100% 0%, calc(100% - 16px) 100%, 0% 100%); }
+    .cut-trap { clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 100%, 0% 100%); }
+    .cut-wing { clip-path: polygon(0 8px, 14px 0, calc(100% - 14px) 0, 100% 8px, 100% 100%, 0 100%); }
+    .cut-chev { clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%); }
+
+    @keyframes popStinger {
+      0% { transform: scale(0.65); opacity: 0; }
+      15% { transform: scale(1.04); opacity: 1; }
+      85% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.05); opacity: 0; }
+    }
+
+    .stinger-box {
+      animation: popStinger 3.2s ease forwards;
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(2, 6, 23, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      background: #fbbf24;
+      color: #090d16;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ROOT APP CONTAINER -->
+  <div id="app"></div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE & REAL-TIME BROADCAST SYNC (ANDROID FILE:/// PROOF)
+    // =========================================================================
+    const STORAGE_KEY = 'meghauna_cc_broadcast_v4';
+    const memoryFallback = {};
+    let bcChannel = null;
+
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bcChannel = new BroadcastChannel('meghauna_cricket_live_sync');
+      }
+    } catch (e) {
+      bcChannel = null;
+    }
+
+    function safeGetStorage(key) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : (memoryFallback[key] || null);
+      } catch (e) {
+        return memoryFallback[key] || null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      memoryFallback[key] = value;
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        // Ignore SecurityError in strict Android WebViews
+      }
+      try {
+        if (bcChannel) bcChannel.postMessage({ type: 'SYNC_STATE', payload: value });
+      } catch (e) {}
+    }
+
+    function isOverlayUrlMode() {
+      try {
+        return window.location.search.indexOf('overlay=1') !== -1 || window.location.hash.indexOf('overlay') !== -1;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 2. 18 TV BROADCAST OVERLAY CUT DESIGNS
+    // =========================================================================
+    const OVERLAY_DESIGNS = [
+      { id: 1,  name: '1. JioCinema IPL Gold & Royal',   bg: 'linear-gradient(90deg,#0f172a,#1e3a8a,#0f172a)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-wing' },
+      { id: 2,  name: '2. ICC Champions Trophy Teal',    bg: 'linear-gradient(90deg,#042f2e,#0f766e,#042f2e)', accent: '#fde047', text: '#ffffff', cut: 'cut-trap' },
+      { id: 3,  name: '3. Star Sports Skewed Blade',     bg: 'linear-gradient(90deg,#172554,#1d4ed8,#090d16)', accent: '#38bdf8', text: '#ffffff', cut: 'cut-skew' },
+      { id: 4,  name: '4. Sky Sports Sleek Bar',         bg: 'linear-gradient(90deg,#090d16,#1e293b,#090d16)', accent: '#ef4444', text: '#ffffff', cut: '' },
+      { id: 5,  name: '5. T20 World Cup Magenta',        bg: 'linear-gradient(90deg,#3b0764,#be185d,#1e1b4b)', accent: '#f472b6', text: '#ffffff', cut: 'cut-skew' },
+      { id: 6,  name: '6. Fox Cricket Split-Wing',       bg: 'linear-gradient(90deg,#18181b,#27272a,#09090b)', accent: '#f97316', text: '#ffffff', cut: 'cut-wing' },
+      { id: 7,  name: '7. Dual-Tower Vertical Bug',      bg: 'linear-gradient(180deg,#0f172a,#1e293b)',        accent: '#fbbf24', text: '#ffffff', cut: 'vertical' },
+      { id: 8,  name: '8. Big Bash Electric Lime',       bg: 'linear-gradient(90deg,#052e16,#15803d,#052e16)', accent: '#a3e635', text: '#ffffff', cut: 'cut-chev' },
+      { id: 9,  name: '9. The Hundred Pop-Art',          bg: 'linear-gradient(90deg,#4c1d95,#db2777,#f59e0b)', accent: '#fef08a', text: '#ffffff', cut: 'cut-trap' },
+      { id: 10, name: '10. Ashes Heritage Gold',         bg: 'linear-gradient(90deg,#1c1917,#292524,#1c1917)', accent: '#eab308', text: '#fef3c7', cut: '' },
+      { id: 11, name: '11. PSL Emerald Broadcast',       bg: 'linear-gradient(90deg,#022c22,#047857,#022c22)', accent: '#34d399', text: '#ffffff', cut: 'cut-skew' },
+      { id: 12, name: '12. SA20 Sunset Blaze',           bg: 'linear-gradient(90deg,#451a03,#c2410c,#7c2d12)', accent: '#fde047', text: '#ffffff', cut: 'cut-wing' },
+      { id: 13, name: '13. CPL Caribbean Tropical',      bg: 'linear-gradient(90deg,#0c4a6e,#0284c7,#0369a1)', accent: '#facc15', text: '#ffffff', cut: 'cut-chev' },
+      { id: 14, name: '14. Sony Sports Dark Steel',      bg: 'linear-gradient(90deg,#020617,#1e293b,#0f172a)', accent: '#60a5fa', text: '#ffffff', cut: 'cut-trap' },
+      { id: 15, name: '15. ESPNcricinfo Crisp Pro',      bg: 'linear-gradient(90deg,#082f49,#0369a1,#082f49)', accent: '#38bdf8', text: '#ffffff', cut: '' },
+      { id: 16, name: '16. Willow TV Cyber Neon',        bg: 'linear-gradient(90deg,#090d16,#111827,#090d16)', accent: '#22c55e', text: '#ffffff', cut: 'cut-skew' },
+      { id: 17, name: '17. DD Sports Tricolor',          bg: 'linear-gradient(90deg,#9a3412,#1e3a8a,#14532d)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-wing' },
+      { id: 18, name: '18. Meghauna Club Gold Edition',  bg: 'linear-gradient(90deg,#090d16,#78350f,#090d16)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-trap' }
+    ];
+
+    // =========================================================================
+    // 3. DEFAULT TOURNAMENT, TEAMS, PLAYERS & LIVE MATCH STATE
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        clubName: 'MEGHAUNA CRICKET CLUB',
+        designerCredit: 'Website Designed by Dikshan Kumar',
+        clubLogo: '',
+        sponsorLogo: '',
+        activeScreen: 'scorer', // 'teams' | 'scorer' | 'overlays' | 'stats'
+        selectedOverlayId: 1,
+        previewBg: 'bg-stadium', // 'bg-stadium' | 'bg-grid' | 'bg-chroma-green' | 'bg-chroma-blue'
+        activeGraphicPopup: 'none', // 'none' | 'mvp' | 'points' | 'orange' | 'purple' | 'sixes' | 'fours' | 'catches' | 'summary'
+        customTickerText: '',
+        stinger: null, // { badge, title, sub, photo, color }
+        activeTournamentId: 't1',
+        tournaments: [
+          {
+            id: 't1',
+            name: 'Meghauna Premier League 2026',
+            oversPerInnings: 10,
+            selectedTeamId: 'team1',
+            teams: [
+              {
+                id: 'team1',
+                name: 'Meghauna Royals',
+                shortName: 'MGR',
+                color: '#2563eb',
+                logo: '',
+                matches: 2, won: 2, lost: 0, runsScored: 215, oversFaced: 20, runsConceded: 182, oversBowled: 20,
+                players: [
+                  { id: 'p1', name: 'Dikshan Kumar', role: 'BAT', isCap: true, isWk: false, photo: '', runs: 94, balls: 48, fours: 8, sixes: 6, wickets: 1, runsConceded: 18, oversBalls: 12, catches: 2 },
+                  { id: 'p2', name: 'Rohit Sharma', role: 'BAT', isCap: false, isWk: false, photo: '', runs: 62, balls: 35, fours: 6, sixes: 3, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 1 },
+                  { id: 'p3', name: 'Amit Yadav', role: 'AR', isCap: false, isWk: false, photo:
