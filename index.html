@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meghauna Cricket Club • Swatantrata Senani Cup</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 1. AUTH GATE (SIGN UP / LOGIN LOCK SCREEN) -->
+  <div id="authGate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="brand-badge">MCC • OFFICIAL BROADCAST STUDIO</div>
+      <h1 class="auth-title">MEGHAUNA CRICKET CLUB</h1>
+      <p class="auth-sub">Swatantrata Senani Cup • Live Scoring & TV Overlays</p>
+      <div class="designer-credit">Designed by Dikshan Kumar</div>
+
+      <div class="auth-tabs">
+        <button id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabSignupBtn" class="auth-tab" onclick="switchAuthTab('signup')">New Sign Up</button>
+      </div>
+
+      <div id="loginFormBox" class="auth-form">
+        <label class="field-label">Mobile Number or Email</label>
+        <input id="loginIdInput" type="text" class="input-box" placeholder="Enter registered mobile or email" />
+
+        <label class="field-label">Password</label>
+        <input id="loginPassInput" type="password" class="input-box" placeholder="Enter your password" />
+
+        <button class="btn btn-gold btn-full" onclick="handleLogin()">Unlock Club Studio →</button>
+      </div>
+
+      <div id="signupFormBox" class="auth-form hidden">
+        <label class="field-label">Organizer Full Name</label>
+        <input id="signupNameInput" type="text" class="input-box" placeholder="e.g. Dikshan Kumar" />
+
+        <label class="field-label">Club / Committee Name</label>
+        <input id="signupClubInput" type="text" class="input-box" value="Meghauna Cricket Club" />
+
+        <label class="field-label">Mobile Number or Email (Login ID)</label>
+        <input id="signupIdInput" type="text" class="input-box" placeholder="Unique mobile or email" />
+
+        <label class="field-label">Create Password</label>
+        <input id="signupPassInput" type="password" class="input-box" placeholder="Create strong password" />
+
+        <button class="btn btn-gold btn-full" onclick="handleSignup()">Create Account & Start →</button>
+      </div>
+
+      <div id="authMsg" class="auth-msg"></div>
+      <div class="auth-footer-note">
+        Each account stores its own isolated tournaments, teams & year-by-year records.
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CAPTAIN SQUAD ENTRY PORTAL (?squad=...) -->
+  <div id="captainPortal" class="captain-portal hidden">
+    <div class="captain-card">
+      <div class="brand-badge">CAPTAIN SQUAD SUBMISSION PORTAL</div>
+      <h2 id="capTeamTitle" class="cap-title">Team Squad Entry</h2>
+      <p id="capTourneySub" class="cap-sub">Meghauna Cricket Club • Swatantrata Senani Cup</p>
+
+      <div class="cap-add-row">
+        <input id="capPlayerName" type="text" class="input-box" placeholder="Enter Player Full Name" />
+        <select id="capPlayerRole" class="input-box">
+          <option value="BAT">Batter (BAT)</option>
+          <option value="BOWL">Bowler (BOWL)</option>
+          <option value="AR">All-Rounder (AR)</option>
+          <option value="WK">Wicket-Keeper (WK)</option>
+        </select>
+        <label class="cap-check">
+          <input id="capIsCaptain" type="checkbox" /> Team Captain (C)
+        </label>
+        <button class="btn btn-green btn-full" onclick="addCaptainPlayer()">+ Add Player to List</button>
+      </div>
+
+      <div class="bulk-box">
+        <label class="field-label">Quick Bulk Paste (One name per line)</label>
+        <textarea id="capBulkText" rows="3" class="input-box" placeholder="Subhash&#10;Guddu&#10;Lokesh"></textarea>
+        <button class="btn btn-dark btn-full" onclick="parseCaptainBulk()">⚡ Add All Pasted Names</button>
+      </div>
+
+      <div id="capPlayerList" class="cap-list"></div>
+
+      <button class="btn btn-gold btn-full" onclick="submitCaptainSquad()">✅ Submit Squad to Organizer</button>
+
+      <div id="capShareBackBox" class="cap-share-back hidden">
+        <p class="cap-success-txt">Squad Saved! Tap below to send directly back to Organizer on WhatsApp:</p>
+        <button class="btn btn-green btn-full" onclick="sendSquadBackWhatsApp()">📲 Send Squad Back on WhatsApp</button>
+        <button class="btn btn-dark btn-full" style="margin-top:8px;" onclick="copySquadReturnLink()">📋 Copy Return Sync Link</button>
+      </div>
+
+      <div class="designer-credit" style="margin-top:14px;">Designed by Dikshan Kumar</div>
+    </div>
+  </div>
+
+  <!-- 3. TRANSPARENT LIVE TV BROADCAST OVERLAY (?overlay=1) -->
+  <div id="overlayView" class="overlay-stage hidden">
+    <div id="overlayCanvas" class="tv-overlay-wrap cut-1">
+      <div class="tv-top-bar">
+        <span id="ovTourneyBadge" class="ov-pill">SWATANTRATA SENANI CUP</span>
+        <span id="ovRoomBadge" class="ov-pill ov-pill-dark">MCC LIVE</span>
+      </div>
+
+      <div id="ovPopupBanner" class="ov-popup hidden">
+        <div id="ovPopupTag" class="ov-popup-tag">TV UMPIRE • DRS REVIEW</div>
+        <div id="ovPopupMain" class="ov-popup-main">DECISION PENDING</div>
+        <div id="ovPopupSub" class="ov-popup-sub">Meghauna Cricket Club Broadcast</div>
+      </div>
+
+      <div class="tv-scorebug" id="tvScorebug">
+        <div class="sb-team-block">
+          <div class="sb-team-code" id="ovBatTeam">MCC</div>
+          <div class="sb-score-line">
+            <span id="ovRuns" class="sb-runs">0</span><span class="sb-slash">/</span><span id="ovWkts" class="sb-wkts">0</span>
+            <span class="sb-overs">(<span id="ovOvers">0.0</span>)</span>
+          </div>
+          <div class="sb-meta" id="ovMatchStatus">1ST INNINGS • CRR: 0.00</div>
+        </div>
+
+        <div class="sb-batters-block">
+          <div class="sb-player-row sb-striker">
+            <span class="sb-star">★</span>
+            <span id="ovStrName" class="sb-pname">Batter 1</span>
+            <span id="ovStrScore" class="sb-pstat">0 (0)</span>
+          </div>
+          <div class="sb-player-row">
+            <span class="sb-star" style="opacity:0;">★</span>
+            <span id="ovNonStrName" class="sb-pname">Batter 2</span>
+            <span id="ovNonStrScore" class="sb-pstat">0 (0)</span>
+          </div>
+          <div class="sb-partnership" id="ovPartnership">P'ship: 0 (0b)</div>
+        </div>
+
+        <div class="sb-bowler-block">
+          <div class="sb-bwl-top">
+            <span class="sb-ball-dot">●</span>
+            <span id="ovBowlerName" class="sb-bname">Bowler</span>
+            <span id="ovBowlerFig" class="sb-bfig">0-0 (0.0)</span>
+          </div>
+          <div id="ovThisOver" class="sb-balls-strip"></div>
+          <div id="ovFreeHitTag" class="sb-freehit hidden">⚡ FREE HIT</div>
+        </div>
+      </div>
+
+      <div id="ovFeatureCard" class="ov-feature-card hidden">
+        <div class="ov-fc-header">
+          <span id="ovFcTitle">MATCH SUMMARY</span>
+          <span class="ov-fc-brand">Designed by Dikshan Kumar</span>
+        </div>
+        <div id="ovFcBody" class="ov-fc-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MAIN 4-SCREEN ORGANIZER APP -->
+  <div id="mainApp" class="app-shell hidden">
+    <header class="app-header">
+      <div class="hdr-left">
+        <div class="club-logo">MCC</div>
+        <div>
+          <div class="club-name">MEGHAUNA CRICKET CLUB</div>
+          <div class="club-sub">Designed by Dikshan Kumar • 👤 <span id="hdrUserName">Admin</span></div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button class="btn-chip btn-chip-gold" onclick="copyOverlayUrl()">📺 Overlay</button>
+        <button class="btn-chip btn-chip-dark" onclick="handleLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: TOURNAMENTS, TEAMS & CAPTAIN SQUAD LINKS -->
+    <main id="screen1" class="screen active">
+      <div class="card">
+        <div class="card-kicker">TOURNAMENT & YEAR ARCHIVE</div>
+        <div class="row-between">
+          <h2 class="card-title" id="activeTourneyTitle">Swatantrata Senani Cup (2026)</h2>
+          <button class="btn btn-dark btn-sm" onclick="toggleNewTourneyForm()">+ Tournament</button>
+        </div>
+
+        <div class="form-row-2" style="margin-top:8px;">
+          <select id="tourneySelect" class="input-box" onchange="switchTournament(this.value)"></select>
+          <div class="room-pill">ROOM: <strong id="roomCodeBadge">MCC01</strong></div>
+        </div>
+
+        <div id="newTourneyBox" class="sub-panel hidden">
+          <div class="form-row-2">
+            <input id="newTourneyName" type="text" class="input-box" placeholder="Tournament Name (e.g. Swatantrata Senani Cup)" />
+            <input id="newTourneyYear" type="number" class="input-box" value="2026" placeholder="Year" />
+          </div>
+          <button class="btn btn-gold btn-full" style="margin-top:8px;" onclick="createTournament()">Create & Switch Tournament</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="card-kicker">TEAMS & CAPTAIN SQUAD LINKS</div>
+            <h2 class="card-title">Manage Teams</h2>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="toggleImportSquadModal()">📥 Import Squad</button>
+        </div>
+
+        <div class="form-row-2" style="margin-top:10px;">
+          <input id="teamNameInput" type="text" class="input-box" placeholder="Team Full Name" />
+          <input id="teamCodeInput" type="text" class="input-box" maxlength="5" placeholder="Short Code (MCC)" />
+        </div>
+        <div class="form-row-2" style="margin-top:8px;">
+          <input id="teamColorInput" type="color" class="color-picker" value="#2563eb" />
+          <button class="btn btn-blue" onclick="addTeam()">+ Add Team</button>
+        </div>
+
+        <div id="teamsList" class="stack-list" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="card-kicker">SQUAD & PLAYER ROSTER</div>
+            <h2 class="card-title" id="selectedTeamRosterTitle">Team Roster</h2>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="shareSelectedCaptainLink()">📲 Captain Link</button>
+        </div>
+
+        <div class="form-row-2" style="margin-top:10px;">
+          <input id="playerNameInput" type="text" class="input-box" placeholder="Player Full Name" />
+          <select id="playerRoleInput" class="input-box">
+            <option value="BAT">Batter (BAT)</option>
+            <option value="BOWL">Bowler (BOWL)</option>
+            <option value="AR">All-Rounder (AR)</option>
+            <option value="WK">Wicket-Keeper (WK)</option>
+          </select>
+        </div>
+        <div class="row-between" style="margin-top:8px;">
+          <label class="cap-check"><input id="playerIsCapInput" type="checkbox" /> Captain (C)</label>
+          <button class="btn btn-green btn-sm" onclick="addPlayerToSelectedTeam()">+ Add Player</button>
+        </div>
+
+        <div id="rosterList" class="stack-list" style="margin-top:12px;"></div>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: LIVE MATCH SCORER & TV REVIEW / DRS -->
+    <main id="screen2" class="screen">
+      <div class="card score-hero-card">
+        <div class="row-between">
+          <div>
+            <span class="live-dot">● LIVE INN <span id="scInningsNum">1</span></span>
+            <span class="room-mini">ROOM: <span id="scRoomCode">MCC01</span></span>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="openMatchSetupModal()">+ New Match</button>
+        </div>
+
+        <div class="match-banner" id="scMatchTitle">Meghauna Royals vs Kaukraha Warriors</div>
+
+        <div class="score-main-row">
+          <div>
+            <div class="batting-label"><span id="scBatTeamCode">MCC</span> LIVE SCORE</div>
+            <div class="big-score">
+              <span id="scRuns">0</span>/<span id="scWkts">0</span>
+              <span class="big-overs">(<span id="scOvers">0.0</span>/<span id="scMaxOvers">10</span>)</span>
+            </div>
+            <div id="scTargetNote" class="target-note">1st Innings in progress</div>
+          </div>
+          <div class="crr-box">
+            <div class="crr-lbl">CRR</div>
+            <div id="scCrr" class="crr-val">0.00</div>
+            <div id="scPship" class="pship-val">P'ship: 0 (0b)</div>
+          </div>
+        </div>
+
+        <div class="active-players-box">
+          <div class="ap-row ap-striker">
+            <span class="ap-tag">★ BAT*</span>
+            <select id="strikerSelect" class="ap-select" onchange="changeActivePlayer('striker', this.value)"></select>
+            <span id="strikerStats" class="ap-stat">0(0) 0x4 0x6</span>
+          </div>
+          <div class="ap-row">
+            <span class="ap-tag">BAT</span>
+            <select id="nonStrikerSelect" class="ap-select" onchange="changeActivePlayer('nonStriker', this.value)"></select>
+            <span id="nonStrikerStats" class="ap-stat">0(0) 0x4 0x6</span>
+          </div>
+          <div class="ap-row ap-bowler">
+            <span class="ap-tag">● BWL</span>
+            <select id="bowlerSelect" class="ap-select" onchange="changeActivePlayer('bowler', this.value)"></select>
+            <span id="bowlerStats" class="ap-stat">0-0 (0.0 Ov)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <span class="card-kicker">SCORING KEYPAD</span>
+          <div class="keypad-tools">
+            <button id="freeHitBtn" class="tool-pill" onclick="toggleFreeHit()">⚡ Free Hit</button>
+            <button class="tool-pill" onclick="swapStrike()">⇄ Swap</button>
+            <button class="tool-pill" onclick="undoLastBall()">↩ Undo</button>
+          </div>
+        </div>
+
+        <div class="runs-grid">
+          <button class="run-btn" onclick="recordBall(0, 'legal')">0<span>DOT</span></button>
+          <button class="run-btn" onclick="recordBall(1, 'legal')">1<span>RUN</span></button>
+          <button class="run-btn" onclick="recordBall(2, 'legal')">2<span>RUNS</span></button>
+          <button class="run-btn" onclick="recordBall(3, 'legal')">3<span>RUNS</span></button>
+          <button class="run-btn run-four" onclick="recordBall(4, 'legal')">4<span>FOUR</span></button>
+          <button class="run-btn run-six" onclick="recordBall(6, 'legal')">6<span>SIX</span></button>
+        </div>
+
+        <div class="extras-grid">
+          <button class="ext-btn" onclick="recordBall(1, 'wide')">WIDE</button>
+          <button class="ext-btn" onclick="recordBall(1, 'noball')">NO BALL</button>
+          <button class="ext-btn" onclick="recordBall(1, 'bye')">BYES</button>
+          <button class="ext-btn" onclick="recordBall(1, 'legbye')">LEG BYE</button>
+        </div>
+
+        <div class="action-grid">
+          <button class="act-btn act-wicket" onclick="openWicketModal()">⚡ WICKET</button>
+          <button class="act-btn act-retired" onclick="retireStrikerHurt()">🩹 RETIRED HURT</button>
+          <button class="act-btn act-drs" onclick="openDrsModal()">📺 TV REVIEW / DRS</button>
+        </div>
+
+        <div class="ball-timeline-wrap">
+          <span class="tl-label">THIS OVER:</span>
+          <div id="scRecentBalls" class="balls-row"></div>
+        </div>
+
+        <div class="innings-ctrl-row">
+          <button class="btn btn-gold" onclick="switchInnings()">End 1st Inn →</button>
+          <button class="btn btn-dark" onclick="finishMatch()">🏆 Finish Match</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-kicker">ON-AIR TV OVERLAY POPUPS (LIVE SYNC)</div>
+        <div class="popup-btn-grid">
+          <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('MILESTONE', 'FIFTY UP! ★', 'Half-Century Celebration')">50 Milestone</button>
+          <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('MILESTONE', 'CENTURY! 💯', 'Sensational Ton')">100 Milestone</button>
+          <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('STRATEGIC', 'DRINKS BREAK', 'Swatantrata Senani Cup')">Drinks Break</button>
+          <button class="btn btn-dark btn-sm" onclick="clearOverlayPopup()">Hide Popup</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: 18 TV BROADCAST OVERLAY DESIGNS & TRANSPARENCY -->
+    <main id="screen3" class="screen">
+      <div class="card">
+        <div class="card-kicker">CAMERAFi / PRISM LIVE / OBS STUDIO</div>
+        <h2 class="card-title">18 Broadcast Overlay Cut Designs</h2>
+        <p class="muted-txt">Select any TV broadcast style below. Your live stream overlay updates immediately.</p>
+
+        <div class="form-row-2" style="margin-top:10px;">
+          <button class="btn btn-gold" onclick="copyOverlayUrl()">📋 Copy Live Overlay URL</button>
+          <button class="btn btn-dark" onclick="openOverlayPreviewWindow()">↗ Open Overlay Preview</button>
+        </div>
+
+        <div class="bg-mode-row">
+          <span class="field-label" style="margin:0;">Overlay Background:</span>
+          <button class="chip-btn active" id="bgTransBtn" onclick="setOverlayBgMode('transparent')">Transparent (Alpha)</button>
+          <button class="chip-btn" id="bgGreenBtn" onclick="setOverlayBgMode('green')">Green Screen</button>
+          <button class="chip-btn" id="bgBlueBtn" onclick="setOverlayBgMode('blue')">Blue Screen</button>
+        </div>
+
+        <div id="overlayCutsGrid" class="cuts-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-kicker">BROADCAST FEATURE CARDS ON STREAM</div>
+        <div class="popup-btn-grid">
+          <button class="btn btn-blue btn-sm" onclick="broadcastFeatureCard('summary')">📊 Match Summary</button>
+          <button class="btn btn-gold btn-sm" onclick="broadcastFeatureCard('potm')">🏅 Player of Match</button>
+          <button class="btn btn-green btn-sm" onclick="broadcastFeatureCard('mvp')">👑 Tournament MVP</button>
+          <button class="btn btn-dark btn-sm" onclick="broadcastFeatureCard('none')">Scorebug Only</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 4: STATS, MVP, POTM & YEAR-BY-YEAR ARCHIVE -->
+    <main id="screen4" class="screen">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="card-kicker">AUTOMATIC AWARDS & LEADERBOARD</div>
+            <h2 class="card-title">Tournament MVP & POTM</h2>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="broadcastFeatureCard('mvp')">📺 Show on TV</button>
+        </div>
+
+        <div id="mvpHighlightBox" class="mvp-box"></div>
+        <div id="leaderboardTabs" class="mini-tabs">
+          <button class="m-tab active" onclick="renderLeaderboard('runs', this)">Most Runs</button>
+          <button class="m-tab" onclick="renderLeaderboard('wickets', this)">Most Wickets</button>
+          <button class="m-tab" onclick="renderLeaderboard('sixes', this)">Most 6s</button>
+          <button class="m-tab" onclick="renderLeaderboard('mvp', this)">MVP Points</button>
+        </div>
+        <div id="leaderboardList" class="stack-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="card-kicker">COMMENTARY ARCHIVE (ALL YEARS)</div>
+            <h2 class="card-title">All-Time Club Records</h2>
+          </div>
+          <button class="btn btn-blue btn-sm" onclick="broadcastFeatureCard('alltime')">📺 Broadcast Records</button>
+        </div>
+        <div id="allTimeRecordsGrid" class="records-grid"></div>
+        <div id="matchHistoryList" class="stack-list" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-kicker">FULL ACCOUNT BACKUP & RESTORE</div>
+        <p class="muted-txt">Save all years, tournaments, teams & records into one file so you never lose data when changing phones.</p>
+        <div class="form-row-2" style="margin-top:8px;">
+          <button class="btn btn-green" onclick="exportAccountBackup()">💾 Save Full Backup</button>
+          <label class="btn btn-dark" style="text-align:center;cursor:pointer;">
+            📂 Restore Backup
+            <input type="file" accept=".json" style="display:none;" onchange="importAccountBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom 4-Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchScreen(1, this)">
+        <span class="nav-ico">👥</span><span>1. Teams</span>
+      </button>
+      <button class="nav-item" onclick="switchScreen(2, this)">
+        <span class="nav-ico">🏏</span><span>2. Scorer</span>
+      </button>
+      <button class="nav-item" onclick="switchScreen(3, this)">
+        <span class="nav-ico">📺</span><span>3. Overlays</span>
+      </button>
+      <button class="nav-item" onclick="switchScreen(4, this)">
+        <span class="nav-ico">🏆</span><span>4. Stats/MVP</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="matchSetupModal" class="modal-box hidden">
+      <h3 class="modal-title">Start New Live Match</h3>
+      <label class="field-label">Batting First Team</label>
+      <select id="setupBatTeam" class="input-box"></select>
+
+      <label class="field-label">Bowling First Team</label>
+      <select id="setupBowlTeam" class="input-box"></select>
+
+      <label class="field-label">Total Overs per Innings</label>
+      <input id="setupOvers" type="number" class="input-box" value="10" min="1" max="50" />
+
+      <div class="form-row-2" style="margin-top:12px;">
+        <button class="btn btn-dark" onclick="closeAllModals()">Cancel</button>
+        <button class="btn btn-gold" onclick="startNewMatch()">Start Live Match</button>
+      </div>
+    </div>
+
+    <div id="wicketModal" class="modal-box hidden">
+      <h3 class="modal-title">⚡ Record Wicket</h3>
+      <label class="field-label">Dismissal Type</label>
+      <select id="wicketTypeSelect" class="input-box">
+        <option value="Caught">Caught</option>
+        <option value="Bowled">Bowled</option>
+        <option value="LBW">LBW</option>
+        <option value="Run Out">Run Out</option>
+        <option value="Stumped">Stumped</option>
+        <option value="Hit Wicket">Hit Wicket</option>
+      </select>
+
+      <label class="field-label">Who is Out?</label>
+      <select id="whoOutSelect" class="input-box">
+        <option value="striker">Striker</option>
+        <option value="nonStriker">Non-Striker</option>
+      </select>
+
+      <label class="field-label">New Batter Coming In</label>
+      <select id="nextBatterSelect" class="input-box"></select>
+
+      <div class="form-row-2" style="margin-top:12px;">
+        <button class="btn btn-dark" onclick="closeAllModals()">Cancel</button>
+        <button class="btn btn-red" onclick="confirmWicket()">Confirm Wicket</button>
+      </div>
+    </div>
+
+    <div id="drsModal" class="modal-box hidden">
+      <h3 class="modal-title">📺 TV Umpire / DRS Review Hub</h3>
+      <label class="field-label">Select Review Type</label>
+      <select id="drsTypeSelect" class="input-box">
+        <option value="6 / 4 BOUNDARY CHECK">6 / 4 Boundary Check</option>
+        <option value="OUT / WICKET REVIEW">Out / Wicket Review</option>
+        <option value="RUN OUT CHECK">Run Out Check</option>
+        <option value="LBW DECISION REVIEW">LBW Decision Review</option>
+        <option value="NO-BALL (FOOT / WAIST) CHECK">No-Ball (Foot / Waist) Check</option>
+        <option value="WIDE BALL REVIEW">Wide Ball Review</option>
+        <option value="FAIR CATCH CLEAN CHECK">Fair Catch Clean Check</option>
+      </select>
+
+      <button class="btn btn-blue btn-full" style="margin-top:10px;" onclick="broadcastDrsPending()">
+        🔍 Broadcast "REVIEW IN PROGRESS"
+      </button>
+
+      <div class="field-label" style="margin-top:12px;">Broadcast Final TV Umpire Decision:</div>
+      <div class="drs-decisions-grid">
+        <button class="btn btn-green btn-sm" onclick="broadcastDrsDecision('✅ NOT OUT', 'TV UMPIRE FINAL DECISION')">✅ NOT OUT</button>
+        <button class="btn btn-red btn-sm" onclick="broadcastDrsDecision('❌ OUT!', 'TV UMPIRE FINAL DECISION')">❌ OUT</button>
+        <button class="btn btn-gold btn-sm" onclick="broadcastDrsDecision('6️⃣ SIX CONFIRMED!', 'BOUNDARY CHECK')">6️⃣ SIX</button>
+        <button class="btn btn-blue btn-sm" onclick="broadcastDrsDecision('4️⃣ FOUR CONFIRMED!', 'BOUNDARY CHECK')">4️⃣ FOUR</button>
+        <button class="btn btn-red btn-sm" onclick="broadcastDrsDecision('⚠️ NO BALL!', 'ILLEGAL DELIVERY')">⚠️ NO BALL</button>
+        <button class="btn btn-green btn-sm" onclick="broadcastDrsDecision('✅ FAIR DELIVERY', 'LEGAL BALL')">✅ FAIR BALL</button>
+      </div>
+
+      <button class="btn btn-dark btn-full" style="margin-top:12px;" onclick="closeAllModals()">Close Review Hub</button>
+    </div>
+
+    <div id="importSquadModal" class="modal-box hidden">
+      <h3 class="modal-title">📥 Import Captain Squad</h3>
+      <p class="muted-txt">Paste the Squad Return Link or Code sent by Team Captain on WhatsApp:</p>
+      <textarea id="importSquadInput" rows="4" class="input-box" placeholder="Paste full WhatsApp link or squad code here..."></textarea>
+      <div class="form-row-2" style="margin-top:12px;">
+        <button class="btn btn-dark" onclick="closeAllModals()">Cancel</button>
+        <button class="btn btn-green" onclick="importSquadFromInput()">Merge Into Team</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
