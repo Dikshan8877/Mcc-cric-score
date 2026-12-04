@@ -297,6 +297,7 @@ function renderAll() {
   renderScreen3();
   renderScreen4();
 }
+
 /* ---------- SCREEN 1: TOURNAMENTS, TEAMS & CAPTAIN LINKS ---------- */
 function renderScreen1() {
   const tr = getActiveTournament();
@@ -496,9 +497,15 @@ function copyCaptainLink(teamId) {
   const url = buildCaptainLinkForTeam(team);
   navigator.clipboard?.writeText(url);
   const waMsg = encodeURIComponent(
-    `Meghauna Cricket Club (${tr.name} ${tr.year})\nCaptain Squad Link for *${team.name} (${team.code})*:\n${url}\n\nTap link, add your players & send back.`
+    `Meghauna Cricket Club (${tr.name} ${tr.year})
+Captain Squad Link for *${team.name} (${team.code})*:
+${url}
+
+Tap link, add your players & send back.`
   );
-  if (confirm(`Captain Link copied for ${team.name}!\n\nTap OK to share directly on WhatsApp:`)) {
+  if (confirm(`Captain Link copied for ${team.name}!
+
+Tap OK to share directly on WhatsApp:`)) {
     window.open(`https://wa.me/?text=${waMsg}`, "_blank");
   }
 }
@@ -519,8 +526,166 @@ function initCaptainPortal(encodedMeta) {
 }
 
 function addCaptainPlayer() {
-  const name = document.getElementById("
-  /* ---------- SCREEN 2: NON-BLOCKING LIVE SCORING & DRS ---------- */
+  const name = document.getElementById("capPlayerName").value.trim();
+  const role = document.getElementById("capPlayerRole").value;
+  const isCap = document.getElementById("capIsCaptain").checked;
+  if (!name) return;
+
+  if (isCap) capDraftPlayers.forEach(p => (p.isCap = false));
+  capDraftPlayers.push({ name, role, isCap });
+  document.getElementById("capPlayerName").value = "";
+  document.getElementById("capIsCaptain").checked = false;
+  renderCaptainDraftList();
+}
+
+function parseCaptainBulk() {
+  const lines = document
+    .getElementById("capBulkText")
+    .value.split(/
+?
+|,/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  lines.forEach(name => {
+    if (!capDraftPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      capDraftPlayers.push({ name, role: "BAT", isCap: false });
+    }
+  });
+  document.getElementById("capBulkText").value = "";
+  renderCaptainDraftList();
+}
+
+function renderCaptainDraftList() {
+  document.getElementById("capPlayerList").innerHTML = capDraftPlayers
+    .map(
+      (p, idx) => `
+      <div class="list-item">
+        <div>
+          <div class="item-title">${idx + 1}. ${p.name} ${p.isCap ? "(C)" : ""}</div>
+          <div class="item-sub">${p.role}</div>
+        </div>
+        <button class="btn btn-dark btn-sm" onclick="capDraftPlayers.splice(${idx},1);renderCaptainDraftList();">✕</button>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function getCaptainReturnUrl() {
+  const payload = {
+    teamId: capSquadContext.teamId,
+    teamName: capSquadContext.teamName,
+    teamCode: capSquadContext.teamCode,
+    players: capDraftPlayers
+  };
+  const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+  const base = window.location.origin + window.location.pathname;
+  return `${base}?importSquad=${encoded}`;
+}
+
+function submitCaptainSquad() {
+  if (capDraftPlayers.length === 0) {
+    alert("Please add at least 1 player first.");
+    return;
+  }
+  document.getElementById("capShareBackBox").classList.remove("hidden");
+}
+
+function sendSquadBackWhatsApp() {
+  const returnUrl = getCaptainReturnUrl();
+  const txt = encodeURIComponent(
+    `✅ Squad Submitted for *${capSquadContext.teamName} (${capSquadContext.teamCode})* (${capDraftPlayers.length} Players).
+
+Organizer Tap to Auto-Merge into Team:
+${returnUrl}`
+  );
+  window.open(`https://wa.me/?text=${txt}`, "_blank");
+}
+
+function copySquadReturnLink() {
+  navigator.clipboard?.writeText(getCaptainReturnUrl());
+  alert("Return Sync Link copied! Paste it in Organizer's Import Squad box.");
+}
+
+function toggleImportSquadModal() {
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+  document.getElementById("importSquadModal").classList.remove("hidden");
+}
+
+function importSquadFromInput() {
+  const raw = document.getElementById("importSquadInput").value.trim();
+  if (!raw) return;
+  let code = raw;
+  if (raw.includes("importSquad=")) {
+    code = raw.split("importSquad=")[1].split("&")[0];
+  }
+  importSquadPayload(code, false);
+  document.getElementById("importSquadInput").value = "";
+  closeAllModals();
+}
+
+function importSquadPayload(encodedCode, silent) {
+  try {
+    const data = JSON.parse(decodeURIComponent(atob(encodedCode)));
+    const tr = getActiveTournament();
+
+    let targetTeam =
+      tr.teams.find(t => t.id === data.teamId) ||
+      tr.teams.find(t => t.name.trim().toLowerCase() === (data.teamName || "").trim().toLowerCase()) ||
+      tr.teams.find(t => t.code.trim().toUpperCase() === (data.teamCode || "").trim().toUpperCase());
+
+  if (!targetTeam) {
+      targetTeam = {
+        id: data.teamId || "team_" + Date.now(),
+        name: data.teamName || "New Team",
+        code: (data.teamCode || "TEAM").toUpperCase(),
+        color: "#2563eb",
+        players: []
+      };
+      tr.teams.push(targetTeam);
+    }
+
+    const incomingHasCap = (data.players || []).some(p => p.isCap);
+    if (incomingHasCap) {
+      targetTeam.players.forEach(p => (p.isCap = false));
+    }
+
+    (data.players || []).forEach(np => {
+      const existing = targetTeam.players.find(
+        ep => ep.name.trim().toLowerCase() === np.name.trim().toLowerCase()
+      );
+      if (existing) {
+        existing.role = np.role || existing.role;
+        if (np.isCap) existing.isCap = true;
+      } else {
+        targetTeam.players.push({
+          id: "pl_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+          name: np.name.trim(),
+          role: np.role || "BAT",
+          isCap: !!np.isCap,
+          runs: 0,
+          balls: 0,
+          fours: 0,
+          sixes: 0,
+          wkts: 0,
+          bRuns: 0,
+          bBalls: 0
+        });
+      }
+    });
+
+    selectedTeamId = targetTeam.id;
+    saveState();
+    renderAll();
+    if (!silent) {
+      alert(`✅ ${data.players.length} players merged directly into ${targetTeam.name} (${targetTeam.code})!`);
+    }
+  } catch (e) {
+    alert("Invalid Squad Link or Code. Please paste the exact link sent by Captain.");
+  }
+}
+
+/* ---------- SCREEN 2: NON-BLOCKING LIVE SCORING & DRS ---------- */
 function formatOvers(legalBalls) {
   return `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
 }
@@ -551,7 +716,8 @@ function renderScreen2() {
 
   document.getElementById("scInningsNum").textContent = m.innings;
   document.getElementById("scRoomCode").textContent = state.roomCode;
-  document.getElementById("scMatchTitle").textContent = `[${tr.year}]${batTeam.name} vs ${bowlTeam.name}`; document.getElementById("scBatTeamCode").textContent = `${batTeam.code} LIVE SCORE`;
+  document.getElementById("scMatchTitle").textContent = `[${tr.year}] ${batTeam.name} vs ${bowlTeam.name}`;
+  document.getElementById("scBatTeamCode").textContent = `${batTeam.code} LIVE SCORE`;
   document.getElementById("scRuns").textContent = m.runs;
   document.getElementById("scWkts").textContent = m.wickets;
   document.getElementById("scOvers").textContent = formatOvers(m.legalBalls);
@@ -559,7 +725,12 @@ function renderScreen2() {
 
   const crr = m.legalBalls > 0 ? ((m.runs / m.legalBalls) * 6).toFixed(2) : "0.00";
   document.getElementById("scCrr").textContent = crr;
-  document.getElementById("scPship").textContent = `P'ship: ${m.pshipRuns} (${m.pshipBalls}b)`;  if (m.innings === 2 && m.target) { const need = Math.max(0, m.target - m.runs); const remBalls = Math.max(0, m.maxOvers * 6 - m.legalBalls); document.getElementById("scTargetNote").textContent = `Target: ${m.target} • Need ${need} off${remBalls} balls`;
+  document.getElementById("scPship").textContent = `P'ship: ${m.pshipRuns} (${m.pshipBalls}b)`;
+
+  if (m.innings === 2 && m.target) {
+    const need = Math.max(0, m.target - m.runs);
+    const remBalls = Math.max(0, m.maxOvers * 6 - m.legalBalls);
+    document.getElementById("scTargetNote").textContent = `Target: ${m.target} • Need ${need} off ${remBalls} balls`;
   } else {
     document.getElementById("scTargetNote").textContent = "1st Innings • Swatantrata Senani Cup";
   }
@@ -568,7 +739,33 @@ function renderScreen2() {
     .map(p => `<option value="${p.id}">${p.name}</option>`)
     .join("");
   const bowlOptions = (bowlTeam.players.length ? bowlTeam.players : [{ id: "bw1", name: "Bowler 1" }])
-      .map(p => `<option value="${p.id}">${p.name}</option>`) .join("");  const strSel = document.getElementById("strikerSelect"); const nonStrSel = document.getElementById("nonStrikerSelect"); const bwlSel = document.getElementById("bowlerSelect");  strSel.innerHTML = batOptions; nonStrSel.innerHTML = batOptions; bwlSel.innerHTML = bowlOptions;  if (batTeam.players.some(p => p.id === m.strikerId)) strSel.value = m.strikerId; else if (batTeam.players[0]) m.strikerId = strSel.value = batTeam.players[0].id;  if (batTeam.players.some(p => p.id === m.nonStrikerId)) nonStrSel.value = m.nonStrikerId; else if (batTeam.players[1]) m.nonStrikerId = nonStrSel.value = batTeam.players[1].id;  if (bowlTeam.players.some(p => p.id === m.bowlerId)) bwlSel.value = m.bowlerId; else if (bowlTeam.players[0]) m.bowlerId = bwlSel.value = bowlTeam.players[0].id;  const sStat = getBatterLiveStat(m.strikerId); const nsStat = getBatterLiveStat(m.nonStrikerId); const bwStat = getBowlerLiveStat(m.bowlerId);  document.getElementById("strikerStats").textContent = `${sStat.runs}(${sStat.balls})${sStat.fours}x4 ${sStat.sixes}x6`; document.getElementById("nonStrikerStats").textContent = `${nsStat.runs}(${nsStat.balls})${nsStat.fours}x4 ${nsStat.sixes}x6`; document.getElementById("bowlerStats").textContent = `${bwStat.wickets}-${bwStat.runs} (${formatOvers(bwStat.balls)} Ov)`;
+    .map(p => `<option value="${p.id}">${p.name}</option>`)
+    .join("");
+
+  const strSel = document.getElementById("strikerSelect");
+  const nonStrSel = document.getElementById("nonStrikerSelect");
+  const bwlSel = document.getElementById("bowlerSelect");
+
+  strSel.innerHTML = batOptions;
+  nonStrSel.innerHTML = batOptions;
+  bwlSel.innerHTML = bowlOptions;
+
+  if (batTeam.players.some(p => p.id === m.strikerId)) strSel.value = m.strikerId;
+  else if (batTeam.players[0]) m.strikerId = strSel.value = batTeam.players[0].id;
+
+  if (batTeam.players.some(p => p.id === m.nonStrikerId)) nonStrSel.value = m.nonStrikerId;
+  else if (batTeam.players[1]) m.nonStrikerId = nonStrSel.value = batTeam.players[1].id;
+
+  if (bowlTeam.players.some(p => p.id === m.bowlerId)) bwlSel.value = m.bowlerId;
+  else if (bowlTeam.players[0]) m.bowlerId = bwlSel.value = bowlTeam.players[0].id;
+
+  const sStat = getBatterLiveStat(m.strikerId);
+  const nsStat = getBatterLiveStat(m.nonStrikerId);
+  const bwStat = getBowlerLiveStat(m.bowlerId);
+
+  document.getElementById("strikerStats").textContent = `${sStat.runs}(${sStat.balls}) ${sStat.fours}x4 ${sStat.sixes}x6`;
+  document.getElementById("nonStrikerStats").textContent = `${nsStat.runs}(${nsStat.balls}) ${nsStat.fours}x4 ${nsStat.sixes}x6`;
+  document.getElementById("bowlerStats").textContent = `${bwStat.wickets}-${bwStat.runs} (${formatOvers(bwStat.balls)} Ov)`;
 
   document.getElementById("freeHitBtn").classList.toggle("active", !!m.freeHit);
 
@@ -579,7 +776,145 @@ function renderScreen2() {
       if (b === "4") cls = "b-4";
       else if (b === "6") cls = "b-6";
       else if (b.includes("W")) cls = "b-w";
-      return `<span class="ball-dot ${cls}">${b}</span>`; }) .join(""); }  function pushUndoSnapshot() { undoStack.push(JSON.stringify(state.liveMatch)); if (undoStack.length > 25) undoStack.shift(); }  function undoLastBall() { if (undoStack.length === 0) return; state.liveMatch = JSON.parse(undoStack.pop()); saveState(); renderScreen2(); }  function recordBall(runs, type) { try { pushUndoSnapshot(); const tr = getActiveTournament(); const m = state.liveMatch; const batTeam = tr.teams.find(t => t.id === m.batTeamId); const bowlTeam = tr.teams.find(t => t.id === m.bowlTeamId);  const striker = batTeam?.players.find(p => p.id === m.strikerId); const bowler = bowlTeam?.players.find(p => p.id === m.bowlerId); const sLive = getBatterLiveStat(m.strikerId); const bwLive = getBowlerLiveStat(m.bowlerId);  if (type === "legal") { m.runs += runs; m.legalBalls += 1; m.pshipRuns += runs; m.pshipBalls += 1; m.freeHit = false;  sLive.runs += runs; sLive.balls += 1; if (runs === 4) sLive.fours += 1; if (runs === 6) sLive.sixes += 1;  if (striker) { striker.runs += runs; striker.balls += 1; if (runs === 4) striker.fours += 1; if (runs === 6) striker.sixes += 1; }  bwLive.runs += runs; bwLive.balls += 1; if (bowler) { bowler.bRuns += runs; bowler.bBalls += 1; }  m.recentBalls.push(String(runs));  if (runs === 4) triggerOverlayPopup("BOUNDARY", "FOUR RUNS! 4️⃣", striker ? striker.name : ""); if (runs === 6) triggerOverlayPopup("MAXIMUM", "HUGE SIX! 6️⃣", striker ? striker.name : "");  if (runs \% 2 === 1) swapStrike(true); if (m.legalBalls \% 6 === 0) swapStrike(true); } else if (type === "wide") { m.runs += 1; m.pshipRuns += 1; bwLive.runs += 1; if (bowler) bowler.bRuns += 1; m.recentBalls.push("WD"); } else if (type === "noball") { m.runs += 1; m.pshipRuns += 1; m.freeHit = true; bwLive.runs += 1; if (bowler) bowler.bRuns += 1; m.recentBalls.push("NB"); triggerOverlayPopup("FREE HIT ALERT", "NO BALL • FREE HIT ⚡", "Next Delivery is a Free Hit"); } else if (type === "bye" \vert{}\vert{} type === "legbye") { m.runs += runs; m.legalBalls += 1; m.pshipBalls += 1; m.freeHit = false; sLive.balls += 1; if (striker) striker.balls += 1; bwLive.balls += 1; if (bowler) bowler.bBalls += 1; m.recentBalls.push(type === "bye" ? "1B" : "1LB"); swapStrike(true); if (m.legalBalls \% 6 === 0) swapStrike(true); }  saveState(); requestAnimationFrame(() => { renderScreen2(); renderScreen4(); }); } catch (err) { console.error("Scoring error:", err); } }  function swapStrike(silent) { const m = state.liveMatch; const tmp = m.strikerId; m.strikerId = m.nonStrikerId; m.nonStrikerId = tmp; if (!silent) { saveState(); renderScreen2(); } }  function toggleFreeHit() { state.liveMatch.freeHit = !state.liveMatch.freeHit; saveState(); renderScreen2(); }  function changeActivePlayer(role, newId) { if (role === "striker") state.liveMatch.strikerId = newId; if (role === "nonStriker") state.liveMatch.nonStrikerId = newId; if (role === "bowler") state.liveMatch.bowlerId = newId; saveState(); renderScreen2(); }  function retireStrikerHurt() { const tr = getActiveTournament(); const batTeam = tr.teams.find(t => t.id === state.liveMatch.batTeamId); const nextBatter = batTeam.players.find( p => p.id !== state.liveMatch.strikerId && p.id !== state.liveMatch.nonStrikerId ); if (!nextBatter) { alert("Add more players to the squad first to replace Retired Hurt batter."); return; } pushUndoSnapshot(); state.liveMatch.strikerId = nextBatter.id; triggerOverlayPopup("RETIRED HURT", "BATTER RETIRED HURT 🩹", `${nextBatter.name} walks in`);
+      return `<span class="ball-dot ${cls}">${b}</span>`;
+    })
+    .join("");
+}
+
+function pushUndoSnapshot() {
+  undoStack.push(JSON.stringify(state.liveMatch));
+  if (undoStack.length > 25) undoStack.shift();
+}
+
+function undoLastBall() {
+  if (undoStack.length === 0) return;
+  state.liveMatch = JSON.parse(undoStack.pop());
+  saveState();
+  renderScreen2();
+}
+
+function recordBall(runs, type) {
+  try {
+    pushUndoSnapshot();
+    const tr = getActiveTournament();
+    const m = state.liveMatch;
+    const batTeam = tr.teams.find(t => t.id === m.batTeamId);
+    const bowlTeam = tr.teams.find(t => t.id === m.bowlTeamId);
+
+    const striker = batTeam?.players.find(p => p.id === m.strikerId);
+    const bowler = bowlTeam?.players.find(p => p.id === m.bowlerId);
+    const sLive = getBatterLiveStat(m.strikerId);
+    const bwLive = getBowlerLiveStat(m.bowlerId);
+
+    if (type === "legal") {
+      m.runs += runs;
+      m.legalBalls += 1;
+      m.pshipRuns += runs;
+      m.pshipBalls += 1;
+      m.freeHit = false;
+
+      sLive.runs += runs;
+      sLive.balls += 1;
+      if (runs === 4) sLive.fours += 1;
+      if (runs === 6) sLive.sixes += 1;
+
+      if (striker) {
+        striker.runs += runs;
+        striker.balls += 1;
+        if (runs === 4) striker.fours += 1;
+        if (runs === 6) striker.sixes += 1;
+      }
+
+      bwLive.runs += runs;
+      bwLive.balls += 1;
+      if (bowler) {
+        bowler.bRuns += runs;
+        bowler.bBalls += 1;
+      }
+
+      m.recentBalls.push(String(runs));
+
+      if (runs === 4) triggerOverlayPopup("BOUNDARY", "FOUR RUNS! 4️⃣", striker ? striker.name : "");
+      if (runs === 6) triggerOverlayPopup("MAXIMUM", "HUGE SIX! 6️⃣", striker ? striker.name : "");
+
+      if (runs % 2 === 1) swapStrike(true);
+      if (m.legalBalls % 6 === 0) swapStrike(true);
+    } else if (type === "wide") {
+      m.runs += 1;
+      m.pshipRuns += 1;
+      bwLive.runs += 1;
+      if (bowler) bowler.bRuns += 1;
+      m.recentBalls.push("WD");
+    } else if (type === "noball") {
+      m.runs += 1;
+      m.pshipRuns += 1;
+      m.freeHit = true;
+      bwLive.runs += 1;
+      if (bowler) bowler.bRuns += 1;
+      m.recentBalls.push("NB");
+      triggerOverlayPopup("FREE HIT ALERT", "NO BALL • FREE HIT ⚡", "Next Delivery is a Free Hit");
+    } else if (type === "bye" || type === "legbye") {
+      m.runs += runs;
+      m.legalBalls += 1;
+      m.pshipBalls += 1;
+      m.freeHit = false;
+      sLive.balls += 1;
+      if (striker) striker.balls += 1;
+      bwLive.balls += 1;
+      if (bowler) bowler.bBalls += 1;
+      m.recentBalls.push(type === "bye" ? "1B" : "1LB");
+      swapStrike(true);
+      if (m.legalBalls % 6 === 0) swapStrike(true);
+    }
+
+    saveState();
+    requestAnimationFrame(() => {
+      renderScreen2();
+      renderScreen4();
+    });
+  } catch (err) {
+    console.error("Scoring error:", err);
+  }
+}
+
+function swapStrike(silent) {
+  const m = state.liveMatch;
+  const tmp = m.strikerId;
+  m.strikerId = m.nonStrikerId;
+  m.nonStrikerId = tmp;
+  if (!silent) {
+    saveState();
+    renderScreen2();
+  }
+}
+
+function toggleFreeHit() {
+  state.liveMatch.freeHit = !state.liveMatch.freeHit;
+  saveState();
+  renderScreen2();
+}
+
+function changeActivePlayer(role, newId) {
+  if (role === "striker") state.liveMatch.strikerId = newId;
+  if (role === "nonStriker") state.liveMatch.nonStrikerId = newId;
+  if (role === "bowler") state.liveMatch.bowlerId = newId;
+  saveState();
+  renderScreen2();
+}
+
+function retireStrikerHurt() {
+  const tr = getActiveTournament();
+  const batTeam = tr.teams.find(t => t.id === state.liveMatch.batTeamId);
+  const nextBatter = batTeam.players.find(
+    p => p.id !== state.liveMatch.strikerId && p.id !== state.liveMatch.nonStrikerId
+  );
+  if (!nextBatter) {
+    alert("Add more players to the squad first to replace Retired Hurt batter.");
+    return;
+  }
+  pushUndoSnapshot();
+  state.liveMatch.strikerId = nextBatter.id;
+  triggerOverlayPopup("RETIRED HURT", "BATTER RETIRED HURT 🩹", `${nextBatter.name} walks in`);
   saveState();
   renderScreen2();
 }
@@ -632,8 +967,141 @@ function confirmWicket() {
   if (who === "striker") m.strikerId = nextId;
   else m.nonStrikerId = nextId;
 
-  triggerOverlayPopup("WICKET! ⚡", `${outPlayer ? outPlayer.name : "BATTER"} OUT!`, `${
-  /* ---------- SCREEN 3: 18 TV OVERLAY CUTS & LIVE PREVIEW ---------- */
+  triggerOverlayPopup("WICKET! ⚡", `${outPlayer ? outPlayer.name : "BATTER"} OUT!`, `${wType} • Score ${m.runs}/${m.wickets}`);
+  closeAllModals();
+  saveState();
+  renderAll();
+}
+
+function openDrsModal() {
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+  document.getElementById("drsModal").classList.remove("hidden");
+}
+
+function broadcastDrsPending() {
+  const rType = document.getElementById("drsTypeSelect").value;
+  triggerOverlayPopup("📺 TV UMPIRE • REVIEW IN PROGRESS", rType, "Checking UltraEdge & Ball Tracking...");
+}
+
+function broadcastDrsDecision(decisionMain, subLabel) {
+  const rType = document.getElementById("drsTypeSelect").value;
+  triggerOverlayPopup(`📺 ${rType}`, decisionMain, subLabel);
+  closeAllModals();
+}
+
+function openMatchSetupModal() {
+  const tr = getActiveTournament();
+  const opts = tr.teams.map(t => `<option value="${t.id}">${t.name} (${t.code})</option>`).join("");
+  document.getElementById("setupBatTeam").innerHTML = opts;
+  document.getElementById("setupBowlTeam").innerHTML = opts;
+  if (tr.teams[1]) document.getElementById("setupBowlTeam").value = tr.teams[1].id;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+  document.getElementById("matchSetupModal").classList.remove("hidden");
+}
+
+function startNewMatch() {
+  const batId = document.getElementById("setupBatTeam").value;
+  const bowlId = document.getElementById("setupBowlTeam").value;
+  const maxOvers = parseInt(document.getElementById("setupOvers").value, 10) || 10;
+  const tr = getActiveTournament();
+  const batTeam = tr.teams.find(t => t.id === batId);
+  const bowlTeam = tr.teams.find(t => t.id === bowlId);
+
+  state.liveMatch = {
+    batTeamId: batId,
+    bowlTeamId: bowlId,
+    innings: 1,
+    maxOvers,
+    runs: 0,
+    wickets: 0,
+    legalBalls: 0,
+    target: null,
+    strikerId: batTeam?.players[0]?.id || "",
+    nonStrikerId: batTeam?.players[1]?.id || "",
+    bowlerId: bowlTeam?.players[0]?.id || "",
+    pshipRuns: 0,
+    pshipBalls: 0,
+    freeHit: false,
+    recentBalls: [],
+    innBatStats: {},
+    innBowlStats: {}
+  };
+  undoStack = [];
+  closeAllModals();
+  saveState();
+  renderAll();
+}
+
+function switchInnings() {
+  const m = state.liveMatch;
+  if (m.innings === 2) {
+    alert("Already in 2nd Innings. Tap Finish Match to save result.");
+    return;
+  }
+  const target = m.runs + 1;
+  const oldBat = m.batTeamId;
+  const oldBowl = m.bowlTeamId;
+  const tr = getActiveTournament();
+  const newBatTeam = tr.teams.find(t => t.id === oldBowl);
+  const newBowlTeam = tr.teams.find(t => t.id === oldBat);
+
+  state.liveMatch = {
+    batTeamId: oldBowl,
+    bowlTeamId: oldBat,
+    innings: 2,
+    maxOvers: m.maxOvers,
+    runs: 0,
+    wickets: 0,
+    legalBalls: 0,
+    target,
+    strikerId: newBatTeam?.players[0]?.id || "",
+    nonStrikerId: newBatTeam?.players[1]?.id || "",
+    bowlerId: newBowlTeam?.players[0]?.id || "",
+    pshipRuns: 0,
+    pshipBalls: 0,
+    freeHit: false,
+    recentBalls: [],
+    innBatStats: {},
+    innBowlStats: {}
+  };
+  triggerOverlayPopup("INNINGS BREAK", `TARGET: ${target} RUNS`, `${newBatTeam.name} need ${target} in ${m.maxOvers} overs`);
+  saveState();
+  renderAll();
+}
+
+function finishMatch() {
+  const tr = getActiveTournament();
+  const m = state.liveMatch;
+  const batTeam = tr.teams.find(t => t.id === m.batTeamId);
+  const bowlTeam = tr.teams.find(t => t.id === m.bowlTeamId);
+  let resultText = `${batTeam.name} scored ${m.runs}/${m.wickets}`;
+  if (m.innings === 2 && m.target) {
+    if (m.runs >= m.target) resultText = `${batTeam.name} won by ${10 - m.wickets} wickets`;
+    else resultText = `${bowlTeam.name} won by ${m.target - 1 - m.runs} runs`;
+  }
+
+  tr.matches.unshift({
+    id: "m_" + Date.now(),
+    date: new Date().toLocaleDateString(),
+    title: `${batTeam.code} vs ${bowlTeam.code}`,
+    score: `${m.runs}/${m.wickets} (${formatOvers(m.legalBalls)})`,
+    runs: m.runs,
+    result: resultText
+  });
+
+  triggerOverlayPopup("MATCH RESULT 🏆", resultText, `${tr.name} (${tr.year})`);
+  saveState();
+  renderAll();
+  alert(`Match Saved to ${tr.year} Archive!
+${resultText}`);
+}
+
+function closeAllModals() {
+  document.getElementById("modalBackdrop").classList.add("hidden");
+  document.querySelectorAll(".modal-box").forEach(m => m.classList.add("hidden"));
+}
+
+/* ---------- SCREEN 3: 18 TV OVERLAY CUTS & LIVE PREVIEW ---------- */
 function renderScreen3() {
   const grid = document.getElementById("overlayCutsGrid");
   grid.innerHTML = OVERLAY_CUTS.map((label, idx) => {
@@ -688,7 +1156,10 @@ function getLiveOverlayUrl() {
 function copyOverlayUrl() {
   const url = getLiveOverlayUrl();
   navigator.clipboard?.writeText(url);
-  alert(`Live Broadcast Overlay URL Copied!\n\nPaste this in CameraFi / PRISM Live / OBS:\n${url}`);
+  alert(`Live Broadcast Overlay URL Copied!
+
+Paste this in CameraFi / PRISM Live / OBS:
+${url}`);
 }
 
 function openOverlayPreviewWindow() {
@@ -764,94 +1235,7 @@ function renderAllTimeRecords() {
     });
     t.teams.forEach(tm => {
       tm.players.forEach(p => {
-        if (p.runs > topBatter.runs) topBatter = { name: p.name, runs: p.runs };
-        if (p.wkts > topBowler.wkts) topBowler = { name: p.name, wkts: p.wkts };
-      });
-    });
-  });
-
-  document.getElementById("allTimeRecordsGrid").innerHTML = `
-    <div class="rec-box"><div class="rec-lbl">HIGHEST TEAM SCORE</div><div class="rec-val">${highestTeam} Runs</div></div>
-    <div class="rec-box"><div class="rec-lbl">ALL-TIME MOST RUNS</div><div class="rec-val">${topBatter.name} (${topBatter.runs})</div></div>
-    <div class="rec-box"><div class="rec-lbl">ALL-TIME MOST WKTS</div><div class="rec-val">${topBowler.name} (${topBowler.wkts})</div></div>
-    <div class="rec-box"><div class="rec-lbl">ARCHIVED MATCHES</div><div class="rec-val">${totalMatches} Matches</div></div>
-  `;
-
-  const tr = getActiveTournament();
-  document.getElementById("matchHistoryList").innerHTML = tr.matches
-    .map(
-      m => `
-      <div class="list-item">
-        <div>
-          <div class="item-title">${m.title} • ${m.score}</div>
-          <div class="item-sub">${m.date} • ${m.result}</div>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function exportAccountBackup() {
-  const backup = {
-    app: "Meghauna Cricket Club Studio",
-    designer: "Dikshan Kumar",
-    account: currentUser,
-    workspace: state
-  };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `MCC_Backup_${currentUser.id}_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-}
-
-function importAccountBackup(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (parsed.workspace) {
-        state = parsed.workspace;
-        saveState();
-        renderAll();
-        alert("✅ Full Account & Year-by-Year Archive Restored!");
-      }
-    } catch (err) {
-      alert("Invalid backup JSON file.");
-    }
-  };
-  reader.readAsText(file);
-}
-
-/* ---------- LIVE BROADCAST OVERLAY RECEIVER (?overlay=1) ---------- */
-function initOverlayMode(params) {
-  document.body.classList.add("overlay-mode");
-  document.getElementById("overlayView").classList.remove("hidden");
-
-  const roomCode = params.get("room") || "MCC01";
-  const urlCut = parseInt(params.get("cut") || "1", 10);
-
-  function renderOverlayFromPayload(data) {
-    if (!data || !data.liveMatch) return;
-    const cut = data.overlayCut || urlCut || 1;
-    const canvas = document.getElementById("overlayCanvas
-    function renderAllTimeRecords() {
-  let highestTeam = 0;
-  let topBatter = { name: "-", runs: 0 };
-  let topBowler = { name: "-", wkts: 0 };
-  let totalMatches = 0;
-
-  state.tournaments.forEach(t => {
-    totalMatches += t.matches.length;
-    t.matches.forEach(m => {
-      if ((m.runs || 0) > highestTeam) highestTeam = m.runs;
-    });
-    t.teams.forEach(tm => {
-      tm.players.forEach(p => {
-        if (p.runs > topBatter.runs) topBatter = { name: p.name, runs: p.runs };
+           if (p.runs > topBatter.runs) topBatter = { name: p.name, runs: p.runs };
         if (p.wkts > topBowler.wkts) topBowler = { name: p.name, wkts: p.wkts };
       });
     });
@@ -958,8 +1342,21 @@ function initOverlayMode(params) {
     const bwStat = (m.innBowlStats && m.innBowlStats[m.bowlerId]) || { wickets: 0, runs: 0, balls: 0 };
 
     document.getElementById("ovStrName").textContent = strP.name;
-    document.getElementById("ov
-        const popBox = document.getElementById("ovPopupBanner");
+    document.getElementById("ovStrScore").textContent = `${sStat.runs} (${sStat.balls})`;
+    document.getElementById("ovNonStrName").textContent = nonStrP.name;
+    document.getElementById("ovNonStrScore").textContent = `${nsStat.runs} (${nsStat.balls})`;
+    document.getElementById("ovPartnership").textContent = `P'ship: ${m.pshipRuns} (${m.pshipBalls}b)`;
+
+    document.getElementById("ovBowlerName").textContent = bwlP.name;
+    document.getElementById("ovBowlerFig").textContent = `${bwStat.wickets}-${bwStat.runs} (${formatOvers(bwStat.balls)})`;
+    document.getElementById("ovFreeHitTag").classList.toggle("hidden", !m.freeHit);
+
+    document.getElementById("ovThisOver").innerHTML = (m.recentBalls || [])
+      .slice(-6)
+      .map(b => `<span class="ball-dot">${b}</span>`)
+      .join("");
+
+    const popBox = document.getElementById("ovPopupBanner");
     if (data.popup && Date.now() - data.popup.ts < 18000) {
       popBox.classList.remove("hidden");
       document.getElementById("ovPopupTag").textContent = data.popup.tag;
@@ -1010,5 +1407,5 @@ function initOverlayMode(params) {
       } catch (e) {}
     }
   }, 800);
-}
-    
+    }
+        
