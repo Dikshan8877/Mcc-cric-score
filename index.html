@@ -1,10 +1,9 @@
-<!DOCTYPE html>
+,1<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Meghauna Cricket Club • Swatantrata Senani Cup</title>
-  <!-- CSS फ़ाइल से कनेक्शन -->
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -22,7 +21,6 @@
         <button id="tabSignupBtn" class="auth-tab" onclick="switchAuthTab('signup')">New Sign Up</button>
       </div>
 
-      <!-- LOGIN FORM -->
       <div id="loginFormBox" class="auth-form">
         <label class="field-label">Mobile Number or Email</label>
         <input id="loginIdInput" type="text" class="input-box" placeholder="Enter registered mobile or email" />
@@ -33,7 +31,6 @@
         <button class="btn btn-gold btn-full" onclick="handleLogin()">Unlock Club Studio →</button>
       </div>
 
-      <!-- SIGN UP FORM -->
       <div id="signupFormBox" class="auth-form hidden">
         <label class="field-label">Organizer Full Name</label>
         <input id="signupNameInput" type="text" class="input-box" placeholder="e.g. Dikshan Kumar" />
@@ -51,7 +48,6 @@
       </div>
 
       <div id="authMsg" class="auth-msg"></div>
-
       <div class="auth-footer-note">
         Each account stores its own isolated tournaments, teams & year-by-year records.
       </div>
@@ -102,20 +98,17 @@
   <!-- 3. TRANSPARENT LIVE TV BROADCAST OVERLAY (?overlay=1) -->
   <div id="overlayView" class="overlay-stage hidden">
     <div id="overlayCanvas" class="tv-overlay-wrap cut-1">
-      <!-- Top Event Pill -->
       <div class="tv-top-bar">
         <span id="ovTourneyBadge" class="ov-pill">SWATANTRATA SENANI CUP</span>
         <span id="ovRoomBadge" class="ov-pill ov-pill-dark">MCC LIVE</span>
       </div>
 
-      <!-- Dynamic Event / DRS / Boundary / Wicket Popup Banner -->
       <div id="ovPopupBanner" class="ov-popup hidden">
         <div id="ovPopupTag" class="ov-popup-tag">TV UMPIRE • DRS REVIEW</div>
         <div id="ovPopupMain" class="ov-popup-main">DECISION PENDING</div>
         <div id="ovPopupSub" class="ov-popup-sub">Meghauna Cricket Club Broadcast</div>
       </div>
 
-      <!-- Main Lower-Third Scorebug -->
       <div class="tv-scorebug" id="tvScorebug">
         <div class="sb-team-block">
           <div class="sb-team-code" id="ovBatTeam">MCC</div>
@@ -151,7 +144,6 @@
         </div>
       </div>
 
-      <!-- Full-Screen / Card Overlays for Cuts 13-18 (Summary, POTM, MVP, Comparison, All-Time) -->
       <div id="ovFeatureCard" class="ov-feature-card hidden">
         <div class="ov-fc-header">
           <span id="ovFcTitle">MATCH SUMMARY</span>
@@ -164,7 +156,6 @@
 
   <!-- 4. MAIN 4-SCREEN ORGANIZER APP -->
   <div id="mainApp" class="app-shell hidden">
-    <!-- Top Header -->
     <header class="app-header">
       <div class="hdr-left">
         <div class="club-logo">MCC</div>
@@ -252,7 +243,6 @@
 
     <!-- SCREEN 2: LIVE MATCH SCORER & TV REVIEW / DRS -->
     <main id="screen2" class="screen">
-      <!-- Live Score Header Card -->
       <div class="card score-hero-card">
         <div class="row-between">
           <div>
@@ -280,7 +270,6 @@
           </div>
         </div>
 
-        <!-- Active Batters & Bowler Selectors -->
         <div class="active-players-box">
           <div class="ap-row ap-striker">
             <span class="ap-tag">★ BAT*</span>
@@ -300,7 +289,6 @@
         </div>
       </div>
 
-      <!-- Scoring Keypad -->
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <span class="card-kicker">SCORING KEYPAD</span>
@@ -344,12 +332,11 @@
         </div>
       </div>
 
-      <!-- Quick On-Air Popups -->
       <div class="card">
         <div class="card-kicker">ON-AIR TV OVERLAY POPUPS (LIVE SYNC)</div>
         <div class="popup-btn-grid">
           <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('MILESTONE', 'FIFTY UP! ★', 'Half-Century Celebration')">50 Milestone</button>
-          <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('MILESTONE', 'CENTURY! 💯', ' Sensational Ton')">100 Milestone</button>
+          <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('MILESTONE', 'CENTURY! 💯', 'Sensational Ton')">100 Milestone</button>
           <button class="btn btn-dark btn-sm" onclick="triggerOverlayPopup('STRATEGIC', 'DRINKS BREAK', 'Swatantrata Senani Cup')">Drinks Break</button>
           <button class="btn btn-dark btn-sm" onclick="clearOverlayPopup()">Hide Popup</button>
         </div>
@@ -411,9 +398,9 @@
       </div>
 
       <div class="card">
-               <div class="row-between">
+        <div class="row-between">
           <div>
-         <div class="card-kicker">COMMENTARY ARCHIVE (ALL YEARS)</div>
+            <div class="card-kicker">COMMENTARY ARCHIVE (ALL YEARS)</div>
             <h2 class="card-title">All-Time Club Records</h2>
           </div>
           <button class="btn btn-blue btn-sm" onclick="broadcastFeatureCard('alltime')">📺 Broadcast Records</button>
@@ -452,9 +439,8 @@
     </nav>
   </div>
 
-  <!-- MODALS (NEW MATCH, WICKET, ALL-IN-ONE DRS REVIEW, IMPORT SQUAD) -->
+  <!-- MODALS -->
   <div id="modalBackdrop" class="modal-backdrop hidden">
-    <!-- New Match Setup Modal -->
     <div id="matchSetupModal" class="modal-box hidden">
       <h3 class="modal-title">Start New Live Match</h3>
       <label class="field-label">Batting First Team</label>
@@ -472,7 +458,6 @@
       </div>
     </div>
 
-    <!-- Wicket Modal -->
     <div id="wicketModal" class="modal-box hidden">
       <h3 class="modal-title">⚡ Record Wicket</h3>
       <label class="field-label">Dismissal Type</label>
@@ -500,7 +485,6 @@
       </div>
     </div>
 
-    <!-- All-in-One TV Review / DRS Hub Modal -->
     <div id="drsModal" class="modal-box hidden">
       <h3 class="modal-title">📺 TV Umpire / DRS Review Hub</h3>
       <label class="field-label">Select Review Type</label>
@@ -531,7 +515,6 @@
       <button class="btn btn-dark btn-full" style="margin-top:12px;" onclick="closeAllModals()">Close Review Hub</button>
     </div>
 
-    <!-- Import Captain Squad Modal -->
     <div id="importSquadModal" class="modal-box hidden">
       <h3 class="modal-title">📥 Import Captain Squad</h3>
       <p class="muted-txt">Paste the Squad Return Link or Code sent by Team Captain on WhatsApp:</p>
@@ -543,7 +526,6 @@
     </div>
   </div>
 
-  <!-- JavaScript फ़ाइल से कनेक्शन -->
   <script src="app.js"></script>
 </body>
 </html>
