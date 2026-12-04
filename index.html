@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>MEGHAUNA CRICKET CLUB — Live Scoring & Broadcast Studio</title>
+  <title>MEGHAUNA CRICKET CLUB — Swatantrata Senani Cup Live Studio</title>
   <style>
     /* =========================================================================
-       1. PURE SELF-CONTAINED APP DESIGN SYSTEM (ZERO RENDER-BLOCKING CDNs)
+       1. 100% SELF-CONTAINED APP DESIGN SYSTEM (ZERO EXTERNAL CDNs)
        ========================================================================= */
     :root {
       --bg-app: #070b14;
@@ -24,6 +24,7 @@
       --rose: #e11d48;
       --radius: 14px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-tv: "Arial Narrow", "Roboto Condensed", "Impact", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     *, *::before, *::after {
@@ -115,7 +116,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 11px;
       margin-bottom: 10px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
@@ -198,7 +199,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: 9px;
       font-size: 12px;
       font-weight: 800;
@@ -209,8 +210,22 @@
     .btn-blue { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); color: #ffffff; }
     .btn-emerald { background: linear-gradient(180deg, #34d399 0%, #059669 100%); color: #052e16; }
     .btn-rose { background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%); color: #ffffff; }
+    .btn-amber { background: linear-gradient(180deg, #f97316 0%, #c2410c 100%); color: #ffffff; }
     .btn-dark { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
     .btn-outline-sky { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+
+    /* Free Hit Pulse Animation */
+    @keyframes pulseFreeHit {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); transform: scale(1); }
+      50% { box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.85); transform: scale(1.03); }
+    }
+
+    .free-hit-active-btn {
+      background: linear-gradient(90deg, #ef4444, #f59e0b) !important;
+      color: #ffffff !important;
+      border: 1px solid #fef08a !important;
+      animation: pulseFreeHit 1.1s infinite;
+    }
 
     /* Unified Compact Scoreboard Inline Selectors */
     .inline-player-row {
@@ -236,8 +251,8 @@
 
     .inline-select {
       width: auto;
-      min-width: 115px;
-      max-width: 165px;
+      min-width: 112px;
+      max-width: 162px;
       padding: 3px 6px;
       font-size: 12px;
       font-weight: 800;
@@ -249,7 +264,7 @@
 
     /* Compact Ergonomic Scoring Keypad */
     .score-key {
-      padding: 10px 2px;
+      padding: 9px 2px;
       border-radius: 10px;
       display: flex;
       flex-direction: column;
@@ -373,12 +388,12 @@
     td { padding: 7px 6px; border-bottom: 1px solid rgba(30, 41, 59, 0.65); }
 
     /* =========================================================================
-       TV BROADCAST OVERLAY MONITOR & 18 CUT DESIGNS
+       TV BROADCAST OVERLAY MONITOR & LARGE BOLD SCOREBUG TYPOGRAPHY
        ========================================================================= */
     .tv-monitor {
       position: relative;
       width: 100%;
-      min-height: 265px;
+      min-height: 300px;
       border-radius: 14px;
       border: 2px solid #334155;
       overflow: hidden;
@@ -388,7 +403,6 @@
       padding: 10px;
     }
 
-    /* Fullscreen True Transparent Overlay for CameraFi / PRISM / OBS */
     .tv-monitor.fullscreen-live {
       position: fixed;
       inset: 0;
@@ -398,7 +412,7 @@
       border: none !important;
       border-radius: 0 !important;
       z-index: 9999;
-      padding: 10px 12px 12px 12px;
+      padding: 10px 12px 10px 12px;
       background: transparent !important;
       pointer-events: none;
     }
@@ -430,6 +444,106 @@
     .cut-trap { clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 100%, 0% 100%); }
     .cut-wing { clip-path: polygon(0 7px, 12px 0, calc(100% - 12px) 0, 100% 7px, 100% 100%, 0 100%); }
     .cut-chev { clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0% 50%); }
+
+    /* LARGE CRISP TV SCOREBUG ELEMENTS FOR MOBILE STREAM READABILITY */
+    .tv-scorebug-wrap {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .tv-scorebug-bar {
+      padding: 10px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.88);
+    }
+
+    .tv-team-badge {
+      font-family: var(--font-tv);
+      font-size: 18px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+
+    .tv-main-score {
+      font-family: var(--font-tv);
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .tv-overs-pill {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .tv-bat-line {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .tv-bat-sub {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      opacity: 0.96;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .tv-bowl-line {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .tv-ball-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      margin-left: 3px;
+    }
+
+    .tv-freehit-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #dc2626, #f59e0b, #dc2626);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 8px 8px 0 0;
+      letter-spacing: 0.8px;
+      border-top: 2px solid #fef08a;
+      border-left: 2px solid #fef08a;
+      border-right: 2px solid #fef08a;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      animation: pulseFreeHit 1s infinite;
+    }
 
     @keyframes popStinger {
       0% { transform: scale(0.7); opacity: 0; }
@@ -487,19 +601,18 @@
   <div id="modal-root"></div>
   <div id="toast-root"></div>
 
-  <!-- Non-blocking PeerJS loader for Cross-App / Two-Device Live Sync (Chrome -> CameraFi / PRISM) -->
+  <!-- Optional non-blocking PeerJS loader for Cross-Device Cloud Room Sync -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async onload="initCloudSync()"></script>
 
   <script>
     // =========================================================================
-    // 1. SAFE STORAGE + FAST LOCAL SYNC + CROSS-APP CLOUD ROOM SYNC
+    // 1. SAFE STORAGE + INSTANT LOCAL SYNC + CROSS-APP CLOUD ROOM SYNC
     // =========================================================================
-    const STORAGE_KEY = 'meghauna_cc_broadcast_v5';
+    const STORAGE_KEY = 'meghauna_cc_ssc_v7';
     const memoryFallback = {};
     let bcChannel = null;
     let peerInstance = null;
     let hostConnections = [];
-    let viewerConnection = null;
     let syncStatusText = 'LOCAL SYNC';
     let lastJsonSnapshot = '';
 
@@ -533,7 +646,6 @@
       memoryFallback[key] = value;
       try { window.localStorage.setItem(key, value); } catch (e) {}
       try { if (bcChannel) bcChannel.postMessage({ type: 'SYNC_STATE', payload: value }); } catch (e) {}
-      // Push to any connected CameraFi / PRISM Live viewers via PeerJS
       if (hostConnections.length > 0) {
         hostConnections.forEach(conn => {
           try { if (conn && conn.open) conn.send({ type: 'SYNC_STATE', payload: value }); } catch (e) {}
@@ -548,7 +660,6 @@
       return code;
     }
 
-    // Initialize PeerJS Cloud Room Sync (Connects Chrome Scorer <-> CameraFi / PRISM Overlay)
     function initCloudSync() {
       if (typeof Peer === 'undefined') return;
       try {
@@ -560,7 +671,6 @@
           peerInstance = new Peer();
           peerInstance.on('open', () => {
             const conn = peerInstance.connect('meghauna-room-' + roomCode, { reliable: true });
-            viewerConnection = conn;
             conn.on('open', () => {
               syncStatusText = 'CLOUD LIVE: ' + roomCode;
               render();
@@ -583,19 +693,19 @@
           const roomCode = (state.roomCode || 'MCC101').trim().toUpperCase();
           peerInstance = new Peer('meghauna-room-' + roomCode);
           peerInstance.on('open', () => {
-            syncStatusText = 'ROOM READY: ' + roomCode;
+            syncStatusText = 'ROOM: ' + roomCode;
             render();
           });
           peerInstance.on('connection', conn => {
             hostConnections.push(conn);
             conn.on('open', () => {
-              syncStatusText = 'LIVE CONNECTED (' + hostConnections.length + ')';
+              syncStatusText = 'LIVE (' + hostConnections.length + ')';
               try { conn.send({ type: 'SYNC_STATE', payload: JSON.stringify(state) }); } catch (e) {}
               render();
             });
             conn.on('close', () => {
               hostConnections = hostConnections.filter(c => c !== conn);
-              syncStatusText = hostConnections.length > 0 ? 'LIVE CONNECTED (' + hostConnections.length + ')' : 'ROOM READY: ' + roomCode;
+              syncStatusText = hostConnections.length > 0 ? 'LIVE (' + hostConnections.length + ')' : 'ROOM: ' + roomCode;
               render();
             });
           });
@@ -607,33 +717,33 @@
     // 2. 18 TV BROADCAST OVERLAY CUT DESIGNS
     // =========================================================================
     const OVERLAY_DESIGNS = [
-      { id: 1,  name: '1. JioCinema IPL Gold & Royal',   bg: 'linear-gradient(90deg,#0f172a,#1e3a8a,#0f172a)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-wing' },
-      { id: 2,  name: '2. ICC Champions Trophy Teal',    bg: 'linear-gradient(90deg,#042f2e,#0f766e,#042f2e)', accent: '#fde047', text: '#ffffff', cut: 'cut-trap' },
-      { id: 3,  name: '3. Star Sports Skewed Blade',     bg: 'linear-gradient(90deg,#172554,#1d4ed8,#090d16)', accent: '#38bdf8', text: '#ffffff', cut: 'cut-skew' },
-      { id: 4,  name: '4. Sky Sports Sleek Bar',         bg: 'linear-gradient(90deg,#090d16,#1e293b,#090d16)', accent: '#ef4444', text: '#ffffff', cut: '' },
-      { id: 5,  name: '5. T20 World Cup Magenta',        bg: 'linear-gradient(90deg,#3b0764,#be185d,#1e1b4b)', accent: '#f472b6', text: '#ffffff', cut: 'cut-skew' },
-      { id: 6,  name: '6. Fox Cricket Split-Wing',       bg: 'linear-gradient(90deg,#18181b,#27272a,#09090b)', accent: '#f97316', text: '#ffffff', cut: 'cut-wing' },
-      { id: 7,  name: '7. Dual-Tower Compact Bug',       bg: 'linear-gradient(180deg,#0f172a,#1e293b)',        accent: '#fbbf24', text: '#ffffff', cut: '' },
-      { id: 8,  name: '8. Big Bash Electric Lime',       bg: 'linear-gradient(90deg,#052e16,#15803d,#052e16)', accent: '#a3e635', text: '#ffffff', cut: 'cut-chev' },
-      { id: 9,  name: '9. The Hundred Pop-Art',          bg: 'linear-gradient(90deg,#4c1d95,#db2777,#f59e0b)', accent: '#fef08a', text: '#ffffff', cut: 'cut-trap' },
-      { id: 10, name: '10. Ashes Heritage Gold',         bg: 'linear-gradient(90deg,#1c1917,#292524,#1c1917)', accent: '#eab308', text: '#fef3c7', cut: '' },
-      { id: 11, name: '11. PSL Emerald Broadcast',       bg: 'linear-gradient(90deg,#022c22,#047857,#022c22)', accent: '#34d399', text: '#ffffff', cut: 'cut-skew' },
-      { id: 12, name: '12. SA20 Sunset Blaze',           bg: 'linear-gradient(90deg,#451a03,#c2410c,#7c2d12)', accent: '#fde047', text: '#ffffff', cut: 'cut-wing' },
-      { id: 13, name: '13. CPL Caribbean Tropical',      bg: 'linear-gradient(90deg,#0c4a6e,#0284c7,#0369a1)', accent: '#facc15', text: '#ffffff', cut: 'cut-chev' },
-      { id: 14, name: '14. Sony Sports Dark Steel',      bg: 'linear-gradient(90deg,#020617,#1e293b,#0f172a)', accent: '#60a5fa', text: '#ffffff', cut: 'cut-trap' },
-      { id: 15, name: '15. ESPNcricinfo Crisp Pro',      bg: 'linear-gradient(90deg,#082f49,#0369a1,#082f49)', accent: '#38bdf8', text: '#ffffff', cut: '' },
-      { id: 16, name: '16. Willow TV Cyber Neon',        bg: 'linear-gradient(90deg,#090d16,#111827,#090d16)', accent: '#22c55e', text: '#ffffff', cut: 'cut-skew' },
-      { id: 17, name: '17. DD Sports Tricolor',          bg: 'linear-gradient(90deg,#9a3412,#1e3a8a,#14532d)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-wing' },
-      { id: 18, name: '18. Meghauna Club Gold Edition',  bg: 'linear-gradient(90deg,#090d16,#78350f,#090d16)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-trap' }
+      { id: 1,  name: '1. Swatantrata Senani Gold & Royal', bg: 'linear-gradient(90deg,#0f172a,#1e3a8a,#0f172a)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-wing' },
+      { id: 2,  name: '2. ICC Champions Trophy Teal',       bg: 'linear-gradient(90deg,#042f2e,#0f766e,#042f2e)', accent: '#fde047', text: '#ffffff', cut: 'cut-trap' },
+      { id: 3,  name: '3. Star Sports Skewed Blade',        bg: 'linear-gradient(90deg,#172554,#1d4ed8,#090d16)', accent: '#38bdf8', text: '#ffffff', cut: 'cut-skew' },
+      { id: 4,  name: '4. Sky Sports Sleek Bar',            bg: 'linear-gradient(90deg,#090d16,#1e293b,#090d16)', accent: '#ef4444', text: '#ffffff', cut: '' },
+      { id: 5,  name: '5. T20 World Cup Magenta',           bg: 'linear-gradient(90deg,#3b0764,#be185d,#1e1b4b)', accent: '#f472b6', text: '#ffffff', cut: 'cut-skew' },
+      { id: 6,  name: '6. Fox Cricket Split-Wing',          bg: 'linear-gradient(90deg,#18181b,#27272a,#09090b)', accent: '#f97316', text: '#ffffff', cut: 'cut-wing' },
+      { id: 7,  name: '7. Dual-Tower Compact Bug',          bg: 'linear-gradient(180deg,#0f172a,#1e293b)',        accent: '#fbbf24', text: '#ffffff', cut: '' },
+      { id: 8,  name: '8. Big Bash Electric Lime',          bg: 'linear-gradient(90deg,#052e16,#15803d,#052e16)', accent: '#a3e635', text: '#ffffff', cut: 'cut-chev' },
+      { id: 9,  name: '9. The Hundred Pop-Art',             bg: 'linear-gradient(90deg,#4c1d95,#db2777,#f59e0b)', accent: '#fef08a', text: '#ffffff', cut: 'cut-trap' },
+      { id: 10, name: '10. Ashes Heritage Gold',            bg: 'linear-gradient(90deg,#1c1917,#292524,#1c1917)', accent: '#eab308', text: '#fef3c7', cut: '' },
+      { id: 11, name: '11. PSL Emerald Broadcast',          bg: 'linear-gradient(90deg,#022c22,#047857,#022c22)', accent: '#34d399', text: '#ffffff', cut: 'cut-skew' },
+      { id: 12, name: '12. SA20 Sunset Blaze',              bg: 'linear-gradient(90deg,#451a03,#c2410c,#7c2d12)', accent: '#fde047', text: '#ffffff', cut: 'cut-wing' },
+      { id: 13, name: '13. CPL Caribbean Tropical',         bg: 'linear-gradient(90deg,#0c4a6e,#0284c7,#0369a1)', accent: '#facc15', text: '#ffffff', cut: 'cut-chev' },
+      { id: 14, name: '14. Sony Sports Dark Steel',         bg: 'linear-gradient(90deg,#020617,#1e293b,#0f172a)', accent: '#60a5fa', text: '#ffffff', cut: 'cut-trap' },
+      { id: 15, name: '15. ESPNcricinfo Crisp Pro',         bg: 'linear-gradient(90deg,#082f49,#0369a1,#082f49)', accent: '#38bdf8', text: '#ffffff', cut: '' },
+      { id: 16, name: '16. Willow TV Cyber Neon',           bg: 'linear-gradient(90deg,#090d16,#111827,#090d16)', accent: '#22c55e', text: '#ffffff', cut: 'cut-skew' },
+      { id: 17, name: '17. Tiranga Heritage Edition',       bg: 'linear-gradient(90deg,#9a3412,#1e3a8a,#14532d)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-wing' },
+      { id: 18, name: '18. Meghauna Club Gold Edition',     bg: 'linear-gradient(90deg,#090d16,#78350f,#090d16)', accent: '#fbbf24', text: '#ffffff', cut: 'cut-trap' }
     ];
 
     // =========================================================================
-    // 3. DEFAULT TOURNAMENT, TEAMS, PLAYERS & LIVE MATCH STATE
+    // 3. DEFAULT TOURNAMENT ("SWATANTRATA SENANI CUP") & LIVE MATCH STATE
     // =========================================================================
     function createDefaultState() {
       return {
         clubName: 'MEGHAUNA CRICKET CLUB',
-        designerCredit: 'Website Designed by Dikshan Kumar',
+        designerCredit: 'Designed by Dikshan Kumar',
         roomCode: generateDefaultRoomCode(),
         clubLogo: '',
         sponsorLogo: '',
@@ -647,7 +757,7 @@
         tournaments: [
           {
             id: 't1',
-            name: 'Meghauna Premier League 2026',
+            name: 'Swatantrata Senani Cup',
             oversPerInnings: 20,
             selectedTeamId: 'team1',
             teams: [
@@ -659,8 +769,8 @@
                 logo: '',
                 matches: 2, won: 2, lost: 0, runsScored: 215, oversFaced: 20, runsConceded: 182, oversBowled: 20,
                 players: [
-                  { id: 'p1', name: 'Sabir', role: 'BAT', isCap: true, isWk: false, photo: '', runs: 94, balls: 48, fours: 8, sixes: 6, wickets: 1, runsConceded: 18, oversBalls: 12, catches: 2 },
-                  { id: 'p2', name: 'Subhash', role: 'BAT', isCap: false, isWk: false, photo: '', runs: 62, balls: 35, fours: 6, sixes: 3, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 1 },
+                  { id: 'p1', name: 'Subhash', role: 'BAT', isCap: true, isWk: false, photo: '', runs: 94, balls: 48, fours: 8, sixes: 6, wickets: 1, runsConceded: 18, oversBalls: 12, catches: 2 },
+                  { id: 'p2', name: 'Sabir', role: 'BAT', isCap: false, isWk: false, photo: '', runs: 62, balls: 35, fours: 6, sixes: 3, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 1 },
                   { id: 'p3', name: 'Dikshan Kumar', role: 'AR', isCap: false, isWk: false, photo: '', runs: 48, balls: 24, fours: 4, sixes: 3, wickets: 4, runsConceded: 26, oversBalls: 24, catches: 2 },
                   { id: 'p4', name: 'Vikas Singh', role: 'WK', isCap: false, isWk: true, photo: '', runs: 25, balls: 17, fours: 2, sixes: 1, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 3 },
                   { id: 'p5', name: 'Deepak Patel', role: 'BOWL', isCap: false, isWk: false, photo: '', runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 5, runsConceded: 28, oversBalls: 24, catches: 0 },
@@ -690,24 +800,42 @@
           title: 'Meghauna vs Kaukraha',
           battingTeamId: 'team1',
           bowlingTeamId: 'team2',
+          inn1TeamId: 'team1',
+          inn2TeamId: 'team2',
           inningsNumber: 1,
           oversLimit: 20,
-          runs: 7,
+          runs: 24,
           wickets: 0,
-          legalBalls: 2,
+          legalBalls: 6,
           target: null,
+          isFreeHit: false,
           strikerId: 'p1',
           nonStrikerId: 'p2',
           currentBowlerId: 'p10',
-          partnership: { runs: 7, balls: 2 },
-          extras: { wides: 0, noBalls: 0, byes: 0, legByes: 0 },
-          recentBalls: ['6', '1'],
+          retiredHurtIds: [],
+          manualPotmId: '',
+          partnership: {
+            runs: 24,
+            balls: 6,
+            bat1Id: 'p1',
+            bat1Runs: 3,
+            bat1Balls: 2,
+            bat2Id: 'p2',
+            bat2Runs: 20,
+            bat2Balls: 4
+          },
+          inn1OverLog: [
+            { over: 1, runs: 24, wickets: 0 }
+          ],
+          inn2OverLog: [],
+          extras: { wides: 0, noBalls: 1, byes: 0, legByes: 0 },
+          recentBalls: ['6', '1', '6', '4', '3', '2', '1nb'],
           status: 'LIVE',
           resultText: '',
           matchPlayerStats: {
-            p1: { runs: 6, balls: 1, fours: 0, sixes: 1, wickets: 0, runsConceded: 0, oversBalls: 0 },
-            p2: { runs: 1, balls: 1, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0 },
-            p10: { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 7, oversBalls: 2 }
+            p1: { runs: 3, balls: 2, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 },
+            p2: { runs: 20, balls: 5, fours: 1, sixes: 2, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 },
+            p10: { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 24, oversBalls: 6, catches: 0 }
           },
           history: []
         }
@@ -723,7 +851,12 @@
         try {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.tournaments && parsed.liveMatch) {
+            parsed.designerCredit = 'Designed by Dikshan Kumar';
             if (!parsed.roomCode) parsed.roomCode = generateDefaultRoomCode();
+            if (!parsed.liveMatch.inn1OverLog) parsed.liveMatch.inn1OverLog = [];
+            if (!parsed.liveMatch.inn2OverLog) parsed.liveMatch.inn2OverLog = [];
+            if (!parsed.liveMatch.retiredHurtIds) parsed.liveMatch.retiredHurtIds = [];
+            if (typeof parsed.liveMatch.isFreeHit !== 'boolean') parsed.liveMatch.isFreeHit = false;
             lastJsonSnapshot = raw;
             return parsed;
           }
@@ -736,6 +869,7 @@
 
     function saveState() {
       try {
+        state.designerCredit = 'Designed by Dikshan Kumar';
         const serialized = JSON.stringify(state);
         lastJsonSnapshot = serialized;
         safeSetStorage(STORAGE_KEY, serialized);
@@ -743,7 +877,6 @@
       render();
     }
 
-    // Fast Polling (350ms) + Storage Event + BroadcastChannel for instant OBS/Browser sync
     window.addEventListener('storage', function(ev) {
       if (ev.key === STORAGE_KEY && ev.newValue && ev.newValue !== lastJsonSnapshot) {
         try {
@@ -776,16 +909,16 @@
           render();
         } catch (e) {}
       }
-    }, 350);
+    }, 300);
 
     // =========================================================================
-    // 4. HELPERS & TOURNAMENT ANALYTICS ENGINE
+    // 4. HELPERS, POTM & TOURNAMENT ANALYTICS ENGINE
     // =========================================================================
     function showToast(msg) {
       const root = document.getElementById('toast-root');
       if (!root) return;
       root.innerHTML = `<div class="toast-msg">${msg}</div>`;
-      setTimeout(() => { if (root) root.innerHTML = ''; }, 2300);
+      setTimeout(() => { if (root) root.innerHTML = ''; }, 2400);
     }
 
     function getActiveTournament() {
@@ -825,6 +958,37 @@
       }, 3300);
     }
 
+    // Calculate Current Match Player of the Match (POTM)
+    function computeMatchPotm(tourney) {
+      const m = state.liveMatch;
+      const matchTeamIds = [m.battingTeamId, m.bowlingTeamId];
+      const candidates = [];
+
+      matchTeamIds.forEach(tid => {
+        const team = getTeamById(tourney, tid);
+        if (!team) return;
+        (team.players || []).forEach(p => {
+          const st = m.matchPlayerStats[p.id] || { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 };
+          const pts = (st.runs || 0) * 1 + (st.fours || 0) * 2 + (st.sixes || 0) * 4 + (st.wickets || 0) * 25 + (st.catches || 0) * 10;
+          candidates.push({
+            ...p,
+            teamName: team.name,
+            teamShort: team.shortName,
+            teamColor: team.color,
+            matchStats: st,
+            matchPoints: pts
+          });
+        });
+      });
+
+      candidates.sort((a, b) => b.matchPoints - a.matchPoints);
+      if (m.manualPotmId) {
+        const manual = candidates.find(c => c.id === m.manualPotmId);
+        if (manual) return { leader: manual, all: candidates };
+      }
+      return { leader: candidates[0] || null, all: candidates };
+    }
+
     function computeTournamentAnalytics(tourney) {
       const allPlayers = [];
       (tourney.teams || []).forEach(team => {
@@ -859,10 +1023,197 @@
     }
 
     // =========================================================================
-    // 5. LIVE SCORING ENGINE
+    // 5. LIVE SCORING ENGINE (RETIRED HURT, MID-OVER BOWLER CHANGE, FREE HIT)
     // =========================================================================
     function cloneHistorySnapshot() {
       return JSON.stringify({ liveMatch: state.liveMatch, tournaments: state.tournaments });
+    }
+
+    function toggleFreeHitManual() {
+      const m = state.liveMatch;
+      m.isFreeHit = !m.isFreeHit;
+      if (m.isFreeHit) {
+        triggerStinger('⚡ FREE HIT ACTIVE', 'FREE HIT — NEXT DELIVERY!', 'Batter cannot be dismissed bowled/caught/LBW', '', '#f59e0b');
+        showToast('⚡ FREE HIT Activated!');
+      } else {
+        saveState();
+        showToast('Free Hit Cleared');
+      }
+    }
+
+    // Mid-Over Bowler Change Handler
+    function handleBowlerChange(newBowlerId) {
+      const m = state.liveMatch;
+      if (!newBowlerId || newBowlerId === m.currentBowlerId) return;
+      const tourney = getActiveTournament();
+      const newBowler = getPlayerById(tourney, newBowlerId)?.player;
+      const ballsInCurrentOver = m.legalBalls % 6;
+
+      m.history.push(cloneHistorySnapshot());
+      if (m.history.length > 40) m.history.shift();
+
+      m.currentBowlerId = newBowlerId;
+      if (!m.matchPlayerStats[newBowlerId]) {
+        m.matchPlayerStats[newBowlerId] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 };
+      }
+
+      if (ballsInCurrentOver > 0) {
+        const rem = 6 - ballsInCurrentOver;
+        triggerStinger(
+          '🔄 MID-OVER BOWLER CHANGE',
+          `${newBowler?.name || 'New Bowler'} REPLACES BOWLER`,
+          `Completing remaining ${rem} ball${rem > 1 ? 's' : ''} of Over ${Math.floor(m.legalBalls / 6) + 1}`,
+          newBowler?.photo,
+          '#38bdf8'
+        );
+        showToast(`Mid-Over Change: ${newBowler?.name} (${rem} balls left in over)`);
+      } else {
+        saveState();
+        showToast(`Bowler set to ${newBowler?.name}`);
+      }
+    }
+
+    // Retired Hurt Modal & Execution (NO Wicket Counted)
+    function openRetiredHurtModal() {
+      const tourney = getActiveTournament();
+      const m = state.liveMatch;
+      const batTeam = getTeamById(tourney, m.battingTeamId);
+      const striker = getPlayerById(tourney, m.strikerId)?.player;
+      const nonStriker = getPlayerById(tourney, m.nonStrikerId)?.player;
+
+      const availableBatters = (batTeam?.players || []).filter(p => p.id !== m.strikerId && p.id !== m.nonStrikerId);
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card">
+            <div class="between" style="margin-bottom:10px;">
+              <div>
+                <div class="sec-tag" style="color:#fb923c;">🩹 INJURY / RETIRED HURT (NO WICKET)</div>
+                <div class="sec-title" style="margin:0;">Retire Injured Batter</div>
+              </div>
+              <button class="btn btn-dark" onclick="closeModal()">✕</button>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div>
+                <label class="sec-tag">Which Batter is Injured / Leaving?</label>
+                <select id="rh-out-slot">
+                  <option value="striker">Striker: ${striker?.name || 'Striker'}</option>
+                  <option value="nonStriker">Non-Striker: ${nonStriker?.name || 'Non-Striker'}</option>
+                </select>
+              </div>
+              <div>
+                <label class="sec-tag">Incoming Replacement Batter</label>
+                <select id="rh-in-id">
+                  ${availableBatters.map(p => {
+                    const wasHurt = (m.retiredHurtIds || []).includes(p.id);
+                    return `<option value="${p.id}">${p.name} ${wasHurt ? '(Returning from Retired Hurt)' : ''}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div style="font-size:11px; color:#94a3b8; background:#080d1a; padding:8px; border-radius:8px; border:1px solid #1e293b;">
+                ℹ️ टीम का विकेट नहीं गिरेगा। चोटिल खिलाड़ी ठीक होने पर बाद में दोबारा बैटिंग के लिए लौट सकता है।
+              </div>
+              <button class="btn btn-amber" style="padding:12px; font-size:13px;" onclick="confirmRetiredHurt()">
+                🩹 Confirm Retired Hurt (No Wicket)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmRetiredHurt() {
+      const m = state.liveMatch;
+      const tourney = getActiveTournament();
+      const slot = document.getElementById('rh-out-slot').value;
+      const incomingId = document.getElementById('rh-in-id').value;
+      if (!incomingId) { showToast('No replacement batter available!'); return; }
+
+      m.history.push(cloneHistorySnapshot());
+      if (m.history.length > 40) m.history.shift();
+
+      const retiringId = slot === 'striker' ? m.strikerId : m.nonStrikerId;
+      const retiringPlayer = getPlayerById(tourney, retiringId)?.player;
+      const incomingPlayer = getPlayerById(tourney, incomingId)?.player;
+
+      if (!m.retiredHurtIds) m.retiredHurtIds = [];
+      if (retiringId && !m.retiredHurtIds.includes(retiringId)) {
+        m.retiredHurtIds.push(retiringId);
+      }
+      // If incoming batter was previously retired hurt, remove from hurt list
+      m.retiredHurtIds = m.retiredHurtIds.filter(id => id !== incomingId);
+
+      if (slot === 'striker') m.strikerId = incomingId;
+      else m.nonStrikerId = incomingId;
+
+      // Reset partnership for new active pair
+      m.partnership = {
+        runs: 0,
+        balls: 0,
+        bat1Id: m.strikerId,
+        bat1Runs: 0,
+        bat1Balls: 0,
+        bat2Id: m.nonStrikerId,
+        bat2Runs: 0,
+        bat2Balls: 0
+      };
+
+      closeModal();
+      triggerStinger(
+        '🩹 RETIRED HURT (NOT OUT)',
+        `${retiringPlayer?.name || 'Batter'} RETIRES HURT`,
+        `${incomingPlayer?.name || 'New Batter'} comes to the crease`,
+        incomingPlayer?.photo,
+        '#f97316'
+      );
+      showToast(`${retiringPlayer?.name} Retired Hurt • ${incomingPlayer?.name} In`);
+    }
+
+    function updatePartnershipBatterStats(m, strikerId, nonStrikerId, batRuns, isLegalOrNbBall, totalBallRuns) {
+      if (!m.partnership || typeof m.partnership.bat1Id === 'undefined') {
+        m.partnership = {
+          runs: m.partnership?.runs || 0,
+          balls: m.partnership?.balls || 0,
+          bat1Id: strikerId,
+          bat1Runs: 0,
+          bat1Balls: 0,
+          bat2Id: nonStrikerId,
+          bat2Runs: 0,
+          bat2Balls: 0
+        };
+      }
+      if (m.partnership.bat1Id !== strikerId && m.partnership.bat2Id !== strikerId) {
+        m.partnership.bat1Id = strikerId;
+        m.partnership.bat1Runs = 0;
+        m.partnership.bat1Balls = 0;
+      }
+      if (m.partnership.bat1Id !== nonStrikerId && m.partnership.bat2Id !== nonStrikerId) {
+        m.partnership.bat2Id = nonStrikerId;
+        m.partnership.bat2Runs = 0;
+        m.partnership.bat2Balls = 0;
+      }
+
+      m.partnership.runs += totalBallRuns;
+      if (isLegalOrNbBall) m.partnership.balls += 1;
+
+      if (m.partnership.bat1Id === strikerId) {
+        m.partnership.bat1Runs += batRuns;
+        if (isLegalOrNbBall) m.partnership.bat1Balls += 1;
+      } else if (m.partnership.bat2Id === strikerId) {
+        m.partnership.bat2Runs += batRuns;
+        if (isLegalOrNbBall) m.partnership.bat2Balls += 1;
+      }
+    }
+
+    function recordOverSnapshot(m) {
+      if (m.legalBalls > 0 && m.legalBalls % 6 === 0) {
+        const overNum = m.legalBalls / 6;
+        const targetLog = m.inningsNumber === 1 ? m.inn1OverLog : m.inn2OverLog;
+        const existingIdx = targetLog.findIndex(item => item.over === overNum);
+        const snap = { over: overNum, runs: m.runs, wickets: m.wickets };
+        if (existingIdx >= 0) targetLog[existingIdx] = snap;
+        else targetLog.push(snap);
+      }
     }
 
     function recordBall(opts) {
@@ -897,10 +1248,10 @@
       if (extraType === 'LB') m.extras.legByes += runs;
 
       if (!m.matchPlayerStats[m.strikerId]) {
-        m.matchPlayerStats[m.strikerId] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0 };
+        m.matchPlayerStats[m.strikerId] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 };
       }
       if (!m.matchPlayerStats[m.currentBowlerId]) {
-        m.matchPlayerStats[m.currentBowlerId] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0 };
+        m.matchPlayerStats[m.currentBowlerId] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 };
       }
 
       const sMatch = m.matchPlayerStats[m.strikerId];
@@ -916,6 +1267,16 @@
       sMatch.runs += batRuns;
       if (sTourney) sTourney.runs += batRuns;
 
+      updatePartnershipBatterStats(m, m.strikerId, m.nonStrikerId, batRuns, extraType !== 'WD', totalBallRuns);
+
+      let triggeredNewFreeHit = false;
+      if (extraType === 'NB') {
+        m.isFreeHit = true;
+        triggeredNewFreeHit = true;
+      } else if (isLegal && m.isFreeHit) {
+        m.isFreeHit = false;
+      }
+
       if (batRuns === 4) {
         sMatch.fours += 1;
         if (sTourney) sTourney.fours += 1;
@@ -924,6 +1285,8 @@
         sMatch.sixes += 1;
         if (sTourney) sTourney.sixes += 1;
         triggerStinger('MAXIMUM • 6', `${sTourney?.name || 'Batter'} LAUNCHES A HUGE SIX!`, `${sMatch.runs} (${sMatch.balls}b)`, sTourney?.photo, '#f59e0b');
+      } else if (triggeredNewFreeHit) {
+        triggerStinger('NO BALL • ⚡ FREE HIT', 'NO BALL! NEXT BALL IS A FREE HIT!', `${bowlTeam?.shortName} concedes extra + Free Hit`, sTourney?.photo, '#ef4444');
       }
 
       if (sMatch.runs >= 50 && (sMatch.runs - batRuns) < 50) {
@@ -941,9 +1304,6 @@
         if (bTourney) bTourney.oversBalls += 1;
       }
 
-      m.partnership.runs += totalBallRuns;
-      if (isLegal) m.partnership.balls += 1;
-
       let chip = String(runs);
       if (isWicket) chip = 'W';
       else if (extraType === 'WD') chip = runs > 0 ? `${runs + 1}wd` : 'WD';
@@ -954,7 +1314,7 @@
 
       if (isWicket) {
         m.wickets += 1;
-        m.partnership = { runs: 0, balls: 0 };
+        m.isFreeHit = false;
         if (wicketType !== 'Run Out') {
           bMatch.wickets += 1;
           if (bTourney) bTourney.wickets += 1;
@@ -962,11 +1322,31 @@
         if (fielderId && (wicketType === 'Caught' || wicketType === 'Stumped' || wicketType === 'Run Out')) {
           const fObj = (bowlTeam?.players || []).find(p => p.id === fielderId);
           if (fObj) fObj.catches = (fObj.catches || 0) + 1;
+          if (!m.matchPlayerStats[fielderId]) {
+            m.matchPlayerStats[fielderId] = { runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0 };
+          }
+          m.matchPlayerStats[fielderId].catches = (m.matchPlayerStats[fielderId].catches || 0) + 1;
         }
         triggerStinger(`OUT • ${wicketType.toUpperCase()}`, `${sTourney?.name || 'Batter'} DISMISSED!`, `Bowler: ${bTourney?.name || ''}`, sTourney?.photo, '#e11d48');
 
-        const nextBatter = (batTeam?.players || []).find(p => p.id !== m.strikerId && p.id !== m.nonStrikerId && !m.matchPlayerStats[p.id]);
+        const nextBatter = (batTeam?.players || []).find(p =>
+          p.id !== m.strikerId &&
+          p.id !== m.nonStrikerId &&
+          !m.matchPlayerStats[p.id] &&
+          !(m.retiredHurtIds || []).includes(p.id)
+        ) || (batTeam?.players || []).find(p => p.id !== m.strikerId && p.id !== m.nonStrikerId);
         if (nextBatter) m.strikerId = nextBatter.id;
+
+        m.partnership = {
+          runs: 0,
+          balls: 0,
+          bat1Id: m.strikerId,
+          bat1Runs: 0,
+          bat1Balls: 0,
+          bat2Id: m.nonStrikerId,
+          bat2Runs: 0,
+          bat2Balls: 0
+        };
       } else if (runs % 2 === 1) {
         const tmp = m.strikerId;
         m.strikerId = m.nonStrikerId;
@@ -974,6 +1354,7 @@
       }
 
       if (isLegal && m.legalBalls % 6 === 0) {
+        recordOverSnapshot(m);
         const tmp = m.strikerId;
         m.strikerId = m.nonStrikerId;
         m.nonStrikerId = tmp;
@@ -1010,7 +1391,7 @@
       state.liveMatch.history = currentHistory;
       state.tournaments = prev.tournaments;
       saveState();
-      showToast('Last ball undone!');
+      showToast('Last action undone!');
     }
 
     function swapStrike() {
@@ -1035,8 +1416,17 @@
         firstBowlTeam.oversBowled = (firstBowlTeam.oversBowled || 0) + m.oversLimit;
       }
 
+      if (m.legalBalls % 6 !== 0) {
+        const ovNum = Math.ceil(m.legalBalls / 6);
+        if (!m.inn1OverLog.some(x => x.over === ovNum)) {
+          m.inn1OverLog.push({ over: ovNum, runs: m.runs, wickets: m.wickets });
+        }
+      }
+
       const oldBat = m.battingTeamId;
       const oldBowl = m.bowlingTeamId;
+      m.inn1TeamId = oldBat;
+      m.inn2TeamId = oldBowl;
       m.battingTeamId = oldBowl;
       m.bowlingTeamId = oldBat;
       m.inningsNumber = 2;
@@ -1044,7 +1434,8 @@
       m.runs = 0;
       m.wickets = 0;
       m.legalBalls = 0;
-      m.partnership = { runs: 0, balls: 0 };
+      m.isFreeHit = false;
+      m.retiredHurtIds = [];
       m.extras = { wides: 0, noBalls: 0, byes: 0, legByes: 0 };
       m.recentBalls = [];
 
@@ -1053,6 +1444,16 @@
       m.strikerId = newBatTeam?.players[0]?.id || '';
       m.nonStrikerId = newBatTeam?.players[1]?.id || '';
       m.currentBowlerId = newBowlTeam?.players[0]?.id || '';
+      m.partnership = {
+        runs: 0,
+        balls: 0,
+        bat1Id: m.strikerId,
+        bat1Runs: 0,
+        bat1Balls: 0,
+        bat2Id: m.nonStrikerId,
+        bat2Runs: 0,
+        bat2Balls: 0
+      };
 
       saveState();
       showToast(`2nd Innings Started! Target: ${m.target}`);
@@ -1085,8 +1486,9 @@
       }
 
       m.status = 'COMPLETED';
+      m.isFreeHit = false;
       m.resultText = resultText;
-      state.activeGraphicPopup = 'summary';
+      state.activeGraphicPopup = 'potm';
       saveState();
       showToast(resultText);
     }
@@ -1168,7 +1570,7 @@
 
     function startNewMatchFromModal() {
       const tourney = getActiveTournament();
-      const title = document.getElementById('nm-title').value || 'Meghauna League Match';
+      const title = document.getElementById('nm-title').value || 'Swatantrata Senani Cup Match';
       const batId = document.getElementById('nm-bat').value;
       const bowlId = document.getElementById('nm-bowl').value;
       const overs = parseInt(document.getElementById('nm-overs').value, 10) || 20;
@@ -1177,14 +1579,18 @@
 
       const batTeam = getTeamById(tourney, batId);
       const bowlTeam = getTeamById(tourney, bowlId);
+      const sId = batTeam?.players[0]?.id || '';
+      const nsId = batTeam?.players[1]?.id || '';
 
       state.liveMatch = {
-        title, battingTeamId: batId, bowlingTeamId: bowlId, inningsNumber: 1, oversLimit: overs,
-        runs: 0, wickets: 0, legalBalls: 0, target: null,
-        strikerId: batTeam?.players[0]?.id || '',
-        nonStrikerId: batTeam?.players[1]?.id || '',
-        currentBowlerId: bowlTeam?.players[0]?.id || '',
-        partnership: { runs: 0, balls: 0 },
+        title, battingTeamId: batId, bowlingTeamId: bowlId,
+        inn1TeamId: batId, inn2TeamId: bowlId,
+        inningsNumber: 1, oversLimit: overs,
+        runs: 0, wickets: 0, legalBalls: 0, target: null, isFreeHit: false,
+        strikerId: sId, nonStrikerId: nsId, currentBowlerId: bowlTeam?.players[0]?.id || '',
+        retiredHurtIds: [], manualPotmId: '',
+        partnership: { runs: 0, balls: 0, bat1Id: sId, bat1Runs: 0, bat1Balls: 0, bat2Id: nsId, bat2Runs: 0, bat2Balls: 0 },
+        inn1OverLog: [], inn2OverLog: [],
         extras: { wides: 0, noBalls: 0, byes: 0, legByes: 0 },
         recentBalls: [], status: 'LIVE', resultText: '', matchPlayerStats: {}, history: []
       };
@@ -1197,22 +1603,28 @@
     function openWicketModal() {
       const tourney = getActiveTournament();
       const bowlTeam = getTeamById(tourney, state.liveMatch.bowlingTeamId);
+      const isFh = state.liveMatch.isFreeHit;
       document.getElementById('modal-root').innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-card">
             <div class="between" style="margin-bottom:10px;">
-              <div class="sec-title" style="color:#fb7185; margin:0;">⚡ Record Wicket</div>
+              <div>
+                <div class="sec-title" style="color:#fb7185; margin:0;">⚡ Record Wicket</div>
+                ${isFh ? '<div style="font-size:11px; color:#fbbf24; font-weight:800;">⚠️ FREE HIT BALL (Only Run Out allowed)</div>' : ''}
+              </div>
               <button class="btn btn-dark" onclick="closeModal()">✕</button>
             </div>
             <div style="display:grid; gap:10px;">
               <div>
                 <label class="sec-tag">Dismissal Type</label>
                 <select id="wk-type">
-                  <option value="Caught">Caught (Auto +1 Catch)</option>
-                  <option value="Bowled">Bowled</option>
-                  <option value="LBW">LBW</option>
-                  <option value="Run Out">Run Out</option>
-                  <option value="Stumped">Stumped</option>
+                  ${isFh ? '<option value="Run Out">Run Out (Valid on Free Hit)</option>' : `
+                    <option value="Caught">Caught (Auto +1 Catch)</option>
+                    <option value="Bowled">Bowled</option>
+                    <option value="LBW">LBW</option>
+                    <option value="Run Out">Run Out</option>
+                    <option value="Stumped">Stumped</option>
+                  `}
                 </select>
               </div>
               <div>
@@ -1246,7 +1658,7 @@
     }
 
     function openExtrasModal(type) {
-      const labels = { WD: 'Wide Ball', NB: 'No Ball', B: 'Byes', LB: 'Leg Byes' };
+      const labels = { WD: 'Wide Ball', NB: 'No Ball (Triggers ⚡ Free Hit)', B: 'Byes', LB: 'Leg Byes' };
       document.getElementById('modal-root').innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
           <div class="modal-card">
@@ -1287,7 +1699,7 @@
               </div>
               <div class="card" style="margin:0; background:#090e1a;">
                 <strong style="color:#34d399;">2. CameraFi Live / PRISM Live में कैसे लगाएं:</strong><br/>
-                • <b>PRISM Live Studio:</b> My Studio → <b>Widget / Web</b> पर जाएं → ऊपर वाला <b>Transparent URL</b> पेस्ट करें। अब आप Chrome में स्कोर बदलेंगे और PRISM में लाइव वीडियो के ऊपर तुरंत स्कोर बदलेगा!<br/>
+                • <b>PRISM Live Studio:</b> My Studio → <b>Widget / Web</b> पर जाएं → ऊपर वाला <b>Transparent URL</b> पेस्ट करें।<br/>
                 • <b>CameraFi Live:</b> Overlay → <b>Web Overlay</b> चुनें और यही URL डालें। यदि किसी फोन में काला बैकग्राउंड दिखे, तो नीचे वाला <b>Green Screen URL</b> डालकर CameraFi में <b>Chroma Key</b> ऑन कर दें:
                 <button class="btn btn-emerald" style="width:100%; margin-top:6px;" onclick="copyText('${greenUrl}', 'Chroma Green URL Copied!')">🟩 Copy Green Screen URL</button>
               </div>
@@ -1318,7 +1730,7 @@
     }
 
     // =========================================================================
-    // 7. SCREEN 1: TOURNAMENT, LOGOS, TEAMS & PLAYER PHOTOS
+    // 7. SCREEN 1: TOURNAMENT ("SWATANTRATA SENANI CUP"), LOGOS & TEAMS
     // =========================================================================
     function renderScreen1(tourney) {
       const selectedTeam = getTeamById(tourney, tourney.selectedTeamId) || tourney.teams[0];
@@ -1344,6 +1756,14 @@
                       <input id="room-code-in" value="${state.roomCode}" maxlength="8" style="text-transform:uppercase; font-weight:900; color:#fbbf24;" />
                       <button class="btn btn-blue" onclick="state.roomCode=document.getElementById('room-code-in').value.toUpperCase()||'MCC101'; saveState(); initCloudSync(); showToast('Room ID Updated!');">Set</button>
                     </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="sec-tag">Edit Current Tournament Name</label>
+                  <div class="row gap-6">
+                    <input id="edit-t-name" value="${tourney.name}" />
+                    <button class="btn btn-emerald" onclick="getActiveTournament().name=document.getElementById('edit-t-name').value.trim()||'Swatantrata Senani Cup'; saveState(); showToast('Tournament Name Saved!');">Save</button>
                   </div>
                 </div>
 
@@ -1493,7 +1913,7 @@
     }
 
     // =========================================================================
-    // 8. SCREEN 2: UNIFIED COMPACT SCOREBOARD + FULL KEYPAD ON ONE SCREEN
+    // 8. SCREEN 2: UNIFIED COMPACT SCOREBOARD + RETIRED HURT + POTM POPUP
     // =========================================================================
     function renderScreen2(tourney, m) {
       const batTeam = getTeamById(tourney, m.battingTeamId);
@@ -1508,14 +1928,13 @@
       const rrr = m.target && ballsLeft > 0 ? ((runsNeeded / ballsLeft) * 6).toFixed(2) : '-';
 
       return `
-        <!-- UNIFIED COMPACT SCOREBOARD CARD (SCORE + STRIKER + NON-STRIKER + BOWLER ALL IN ONE) -->
+        <!-- UNIFIED COMPACT SCOREBOARD CARD -->
         <div class="card card-gold" style="padding:10px 11px;">
-          <!-- Top Match Header Row -->
           <div class="between" style="margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="min-width:0;">
-              <div class="row gap-6">
+              <div class="row gap-6 wrap">
                 <span class="pill" style="background:rgba(16,185,129,0.2); color:#34d399;">● ${m.status} • INN ${m.inningsNumber}</span>
-                <span class="pill" style="background:rgba(56,189,248,0.16); color:#7dd3fc;">${syncStatusText}</span>
+                ${m.isFreeHit ? '<span class="pill" style="background:#ef4444; color:#fff;">⚡ FREE HIT</span>' : `<span class="pill" style="background:rgba(56,189,248,0.16); color:#7dd3fc;">${syncStatusText}</span>`}
               </div>
               <div style="font-size:12px; font-weight:800; color:#e2e8f0; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 ${batTeam?.name} vs ${bowlTeam?.name} (${m.oversLimit} Ov)
@@ -1524,7 +1943,6 @@
             <button class="btn btn-emerald" style="padding:6px 10px; font-size:11px; flex-shrink:0;" onclick="openNewMatchModal()">+ New Match</button>
           </div>
 
-          <!-- Main Team Score & Run Rate Row -->
           <div class="between" style="margin-bottom:8px;">
             <div>
               <div class="sec-tag" style="font-size:9px;">${batTeam?.shortName} LIVE SCORE</div>
@@ -1543,14 +1961,13 @@
             </div>
           </div>
 
-          <!-- COMPACT INLINE STRIKER, NON-STRIKER & BOWLER ROWS INSIDE SAME SCOREBOARD -->
+          <!-- Inline Striker, Non-Striker & Bowler Rows -->
           <div style="display:grid; gap:5px;">
-            <!-- Striker -->
             <div class="inline-player-row striker-highlight">
               <div class="row gap-6">
                 <span style="font-size:10px; font-weight:900; color:#fbbf24;">★ BAT*</span>
                 <select class="inline-select" onchange="state.liveMatch.strikerId=this.value; saveState();">
-                  ${(batTeam?.players || []).map(p => `<option value="${p.id}" ${p.id === m.strikerId ? 'selected' : ''}>${p.name}</option>`).join('')}
+                  ${(batTeam?.players || []).map(p => `<option value="${p.id}" ${p.id === m.strikerId ? 'selected' : ''}>${p.name}${(m.retiredHurtIds || []).includes(p.id) ? ' (Hurt)' : ''}</option>`).join('')}
                 </select>
               </div>
               <div style="font-size:12px; font-weight:900; color:#fff;">
@@ -1559,12 +1976,11 @@
               </div>
             </div>
 
-            <!-- Non-Striker -->
             <div class="inline-player-row">
               <div class="row gap-6">
                 <span style="font-size:10px; font-weight:800; color:#94a3b8;">&nbsp;&nbsp; BAT</span>
                 <select class="inline-select" onchange="state.liveMatch.nonStrikerId=this.value; saveState();">
-                  ${(batTeam?.players || []).map(p => `<option value="${p.id}" ${p.id === m.nonStrikerId ? 'selected' : ''}>${p.name}</option>`).join('')}
+                  ${(batTeam?.players || []).map(p => `<option value="${p.id}" ${p.id === m.nonStrikerId ? 'selected' : ''}>${p.name}${(m.retiredHurtIds || []).includes(p.id) ? ' (Hurt)' : ''}</option>`).join('')}
                 </select>
               </div>
               <div style="font-size:12px; font-weight:800; color:#e2e8f0;">
@@ -1573,11 +1989,10 @@
               </div>
             </div>
 
-            <!-- Bowler -->
             <div class="inline-player-row bowler-highlight">
               <div class="row gap-6">
                 <span style="font-size:10px; font-weight:900; color:#38bdf8;">⚾ BWL</span>
-                <select class="inline-select" onchange="state.liveMatch.currentBowlerId=this.value; saveState();">
+                <select class="inline-select" onchange="handleBowlerChange(this.value)">
                   ${(bowlTeam?.players || []).map(p => `<option value="${p.id}" ${p.id === m.currentBowlerId ? 'selected' : ''}>${p.name}</option>`).join('')}
                 </select>
               </div>
@@ -1588,17 +2003,19 @@
           </div>
         </div>
 
-        <!-- COMPACT SCORING KEYPAD (IMMEDIATELY ACCESSIBLE WITHOUT SCROLLING) -->
+        <!-- COMPACT SCORING KEYPAD WITH FREE HIT & RETIRED HURT -->
         <div class="card" style="padding:10px 11px;">
-          <div class="between" style="margin-bottom:8px;">
-            <span class="sec-tag">BALL-BY-BALL KEYPAD</span>
-            <div class="row gap-6">
-              <button class="btn btn-dark" style="padding:5px 9px; font-size:11px;" onclick="swapStrike()">⇄ Swap</button>
-              <button class="btn btn-dark" style="padding:5px 9px; font-size:11px; color:#fb7185;" onclick="undoLastBall()">↩ Undo</button>
+          <div class="between wrap gap-4" style="margin-bottom:8px;">
+            <span class="sec-tag">SCORING KEYPAD</span>
+            <div class="row gap-4">
+              <button class="btn ${m.isFreeHit ? 'free-hit-active-btn' : 'btn-dark'}" style="padding:5px 8px; font-size:11px;" onclick="toggleFreeHitManual()">
+                ⚡ Free Hit ${m.isFreeHit ? 'ON' : ''}
+              </button>
+              <button class="btn btn-dark" style="padding:5px 8px; font-size:11px;" onclick="swapStrike()">⇄ Swap</button>
+              <button class="btn btn-dark" style="padding:5px 8px; font-size:11px; color:#fb7185;" onclick="undoLastBall()">↩ Undo</button>
             </div>
           </div>
 
-          <!-- 0 - 6 Runs in 1 Clean Row -->
           <div class="grid-6" style="margin-bottom:8px;">
             <button class="score-key" onclick="recordBall({runs:0})"><span class="num">0</span><span class="lbl">DOT</span></button>
             <button class="score-key" onclick="recordBall({runs:1})"><span class="num">1</span><span class="lbl">RUN</span></button>
@@ -1608,7 +2025,6 @@
             <button class="score-key score-key-6" onclick="recordBall({runs:6})"><span class="num">6</span><span class="lbl">SIX</span></button>
           </div>
 
-          <!-- Extras + Wicket -->
           <div class="grid-4" style="margin-bottom:8px;">
             <button class="btn btn-outline-sky" style="padding:10px 2px;" onclick="openExtrasModal('WD')">WIDE</button>
             <button class="btn btn-outline-sky" style="padding:10px 2px;" onclick="openExtrasModal('NB')">NO BALL</button>
@@ -1616,11 +2032,15 @@
             <button class="btn btn-dark" style="padding:10px 2px;" onclick="openExtrasModal('LB')">LEG BYE</button>
           </div>
 
-          <button class="btn btn-rose" style="width:100%; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openWicketModal()">
-            ⚡ WICKET / OUT
-          </button>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button class="btn btn-rose" style="padding:11px; font-size:13px;" onclick="openWicketModal()">
+              ⚡ WICKET / OUT
+            </button>
+            <button class="btn btn-amber" style="padding:11px; font-size:13px;" onclick="openRetiredHurtModal()">
+              🩹 RETIRED HURT
+            </button>
+          </div>
 
-          <!-- Recent Balls & Innings Controls -->
           <div class="between wrap gap-6" style="padding-top:8px; border-top:1px solid #1e293b;">
             <div class="row gap-4" style="overflow-x:auto;">
               ${m.recentBalls.slice(-7).map(b => {
@@ -1636,13 +2056,16 @@
           </div>
         </div>
 
-        <!-- ON-AIR OVERLAY POPUPS & TICKER -->
+        <!-- ON-AIR OVERLAY POPUPS (POTM, POTT, PARTNERSHIP, TEAM COMPARISON) -->
         <div class="card" style="padding:10px 11px;">
           <div class="sec-tag" style="margin-bottom:6px;">🎬 ON-AIR TV OVERLAY POPUPS (LIVE SYNC TO CAMERAFI/PRISM)</div>
           <div class="row wrap gap-6" style="margin-bottom:8px;">
             ${[
               { id: 'none', label: 'Scorebug Only' },
+              { id: 'potm', label: '🏅 Player of the Match' },
               { id: 'mvp', label: '👑 POTT / MVP' },
+              { id: 'partnership', label: '🤝 Partnership' },
+              { id: 'comparison', label: '📊 Team Comparison' },
               { id: 'points', label: '📋 Points Table' },
               { id: 'orange', label: '🧢 Orange Cap' },
               { id: 'purple', label: '🧢 Purple Cap' },
@@ -1666,7 +2089,7 @@
     }
 
     // =========================================================================
-    // 9. TV BROADCAST OVERLAY RENDERER (100% TRANSPARENT + CHROMA SUPPORT)
+    // 9. LARGE & CRISP TV BROADCAST OVERLAY RENDERER
     // =========================================================================
     function renderBroadcastOverlayHtml(isCleanFullscreen) {
       const tourney = getActiveTournament();
@@ -1690,9 +2113,9 @@
       const tickerText = state.customTickerText
         ? state.customTickerText
         : (m.status === 'COMPLETED'
-            ? m.resultText
+            ? `${m.resultText.toUpperCase()} • ${state.designerCredit.toUpperCase()}`
             : (m.target
-                ? `${batTeam?.shortName} NEED ${runsNeeded} RUNS IN ${ballsLeft} BALLS • TARGET ${m.target}`
+                ? `${batTeam?.shortName} NEED ${runsNeeded} RUNS IN ${ballsLeft} BALLS • TARGET ${m.target} • ${state.designerCredit.toUpperCase()}`
                 : `${tourney.name.toUpperCase()} • CRR: ${crr} • PARTNERSHIP: ${m.partnership.runs} (${m.partnership.balls}) • ${state.designerCredit.toUpperCase()}`));
 
       const urlBg = getUrlParam('bg');
@@ -1709,12 +2132,12 @@
       let stingerHtml = '';
       if (state.stinger) {
         stingerHtml = `
-          <div class="stinger-box" style="margin:auto; background:linear-gradient(135deg,#090d16,#1e293b); border:2px solid ${state.stinger.color}; border-radius:14px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 14px 36px rgba(0,0,0,0.85); max-width:92%;">
-            ${state.stinger.photo ? `<div class="avatar" style="width:46px; height:46px; border-color:${state.stinger.color};"><img src="${state.stinger.photo}"/></div>` : ''}
+          <div class="stinger-box" style="margin:auto; background:linear-gradient(135deg,#090d16,#1e293b); border:2px solid ${state.stinger.color}; border-radius:14px; padding:12px 18px; display:flex; align-items:center; gap:12px; box-shadow:0 16px 40px rgba(0,0,0,0.9); max-width:94%;">
+            ${state.stinger.photo ? `<div class="avatar" style="width:52px; height:52px; border-color:${state.stinger.color};"><img src="${state.stinger.photo}"/></div>` : ''}
             <div>
-              <span class="pill" style="background:${state.stinger.color}; color:#090d16;">${state.stinger.badge}</span>
-              <div style="font-size:16px; font-weight:900; color:#fff; margin-top:2px;">${state.stinger.title}</div>
-              <div style="font-size:11px; color:#cbd5e1; font-weight:700;">${state.stinger.sub}</div>
+              <span class="pill" style="background:${state.stinger.color}; color:#090d16; font-size:11px;">${state.stinger.badge}</span>
+              <div style="font-size:18px; font-weight:900; color:#fff; margin-top:2px;">${state.stinger.title}</div>
+              <div style="font-size:12px; color:#cbd5e1; font-weight:700;">${state.stinger.sub}</div>
             </div>
           </div>
         `;
@@ -1722,66 +2145,78 @@
 
       return `
         <div class="tv-monitor ${bgClass}">
-          <!-- TOP CORNER CLUB & SPONSOR BUG -->
+          <!-- TOP CORNER CLUB & DESIGNER / SPONSOR BUG -->
           <div class="between wrap gap-6">
-            <div class="row gap-6" style="background:rgba(9,13,22,0.86); border:1px solid rgba(251,191,36,0.45); padding:4px 10px; border-radius:999px;">
-              ${state.clubLogo ? `<img src="${state.clubLogo}" style="width:16px; height:16px; border-radius:50%; object-fit:cover;"/>` : ''}
-              <span style="width:7px; height:7px; border-radius:50%; background:#ef4444; display:inline-block;"></span>
-              <span style="font-size:10px; font-weight:900; color:#fff; letter-spacing:0.4px;">LIVE • ${state.clubName}</span>
+            <div class="row gap-6" style="background:rgba(9,13,22,0.88); border:1px solid rgba(251,191,36,0.45); padding:5px 12px; border-radius:999px;">
+              ${state.clubLogo ? `<img src="${state.clubLogo}" style="width:18px; height:18px; border-radius:50%; object-fit:cover;"/>` : ''}
+              <span style="width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block;"></span>
+              <span style="font-size:11px; font-weight:900; color:#fff; letter-spacing:0.4px;">LIVE • ${state.clubName}</span>
             </div>
 
             ${state.sponsorLogo ? `
-              <div class="row gap-6" style="background:rgba(9,13,22,0.86); border:1px solid #334155; padding:4px 9px; border-radius:999px;">
-                <span style="font-size:9px; color:#94a3b8; font-weight:800;">SPONSOR</span>
-                <img src="${state.sponsorLogo}" style="height:18px; border-radius:4px;"/>
+              <div class="row gap-6" style="background:rgba(9,13,22,0.88); border:1px solid #334155; padding:5px 10px; border-radius:999px;">
+                <span style="font-size:10px; color:#94a3b8; font-weight:800;">SPONSOR</span>
+                <img src="${state.sponsorLogo}" style="height:20px; border-radius:4px;"/>
               </div>
             ` : `
-              <div style="background:rgba(9,13,22,0.82); border:1px solid rgba(251,191,36,0.35); padding:4px 9px; border-radius:999px; font-size:9px; font-weight:800; color:#fbbf24;">
+              <div style="background:rgba(9,13,22,0.85); border:1px solid rgba(251,191,36,0.35); padding:5px 11px; border-radius:999px; font-size:10px; font-weight:800; color:#fbbf24;">
                 ${state.designerCredit}
               </div>
             `}
           </div>
 
-          <!-- CENTER STINGER OR TOURNAMENT AWARD CARD -->
+          <!-- CENTER STINGER OR TOURNAMENT / MATCH AWARD CARD -->
           <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:6px 0;">
             ${stingerHtml || popupHtml}
           </div>
 
-          <!-- LOWER THIRD TV SCOREBUG -->
-          <div style="width:100%; max-width:960px; margin:0 auto;">
-            <div class="${design.cut}" style="background:${design.bg}; border-top:2px solid ${design.accent}; border-bottom:2px solid ${design.accent}; padding:7px 14px; color:${design.text}; box-shadow:0 10px 28px rgba(0,0,0,0.8);">
-              <div class="between wrap gap-6">
-                <!-- Team & Score -->
+          <!-- LARGE, BOLD, EASY-TO-READ LOWER THIRD TV SCOREBUG -->
+          <div class="tv-scorebug-wrap">
+            ${m.isFreeHit ? `
+              <div style="padding-left:14px;">
+                <span class="tv-freehit-banner">⚡ FREE HIT • NEXT BALL</span>
+              </div>
+            ` : ''}
+
+            <div class="${design.cut} tv-scorebug-bar" style="background:${design.bg}; border-top:2.5px solid ${design.accent}; border-bottom:2.5px solid ${design.accent}; color:${design.text};">
+              <div class="between wrap gap-8">
+                <!-- Team Badge, Score & Overs -->
                 <div class="row gap-8">
-                  <span style="background:${batTeam?.color || '#2563eb'}; color:#fff; font-weight:900; font-size:12px; padding:3px 8px; border-radius:5px;">
+                  <span class="tv-team-badge" style="background:${batTeam?.color || '#2563eb'};">
                     ${batTeam?.shortName}
                   </span>
-                  <div style="font-size:24px; font-weight:900; line-height:1;">
+                  <div class="tv-main-score">
                     ${m.runs}-${m.wickets}
                   </div>
-                  <div style="background:rgba(0,0,0,0.45); padding:3px 7px; border-radius:5px; font-size:11px; font-weight:800; color:${design.accent};">
+                  <div class="tv-overs-pill" style="color:${design.accent};">
                     OV ${formatOvers(m.legalBalls)}/${m.oversLimit}
                   </div>
                 </div>
 
-                <!-- Batters -->
-                <div style="font-size:11px; font-weight:800;">
-                  <div style="color:${design.accent};">▶ ${sObj?.name || 'Striker'}* <b>${sStat.runs}</b> <span style="opacity:0.8;">(${sStat.balls})</span></div>
-                  <div style="opacity:0.9;">&nbsp;&nbsp; ${nsObj?.name || 'Non-Striker'} <b>${nsStat.runs}</b> <span style="opacity:0.8;">(${nsStat.balls})</span></div>
+                <!-- Large Bold Batters -->
+                <div>
+                  <div class="tv-bat-line" style="color:${design.accent};">
+                    ▶ ${sObj?.name || 'Striker'}* <b>${sStat.runs}</b> <span style="opacity:0.85; font-size:13px;">(${sStat.balls})</span>
+                  </div>
+                  <div class="tv-bat-sub">
+                    &nbsp;&nbsp; ${nsObj?.name || 'Non-Striker'} <b>${nsStat.runs}</b> <span style="opacity:0.85; font-size:13px;">(${nsStat.balls})</span>
+                  </div>
                 </div>
 
-                <!-- Bowler & Recent Balls -->
-                <div style="text-align:right; font-size:11px; font-weight:800;">
-                  <div>⚾ ${bObj?.name || 'Bowler'}: <span style="color:${design.accent};">${bStat.wickets}-${bStat.runsConceded}</span> (${formatOvers(bStat.oversBalls)})</div>
-                  <div style="margin-top:2px;">
-                    ${m.recentBalls.slice(-6).map(b => `<span style="display:inline-block; background:rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 4px; font-size:9px; margin-left:2px;">${b}</span>`).join('')}
+                <!-- Large Bold Bowler & Recent Balls -->
+                <div style="text-align:right;">
+                  <div class="tv-bowl-line">
+                    ⚾ ${bObj?.name || 'Bowler'}: <span style="color:${design.accent};">${bStat.wickets}-${bStat.runsConceded}</span> <span style="font-size:13px;">(${formatOvers(bStat.oversBalls)})</span>
+                  </div>
+                  <div style="margin-top:4px;">
+                    ${m.recentBalls.slice(-6).map(b => `<span class="tv-ball-chip">${b}</span>`).join('')}
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Ticker Bar -->
-            <div style="background:rgba(5,8,17,0.92); border-top:1px solid rgba(255,255,255,0.12); padding:3px 12px; font-size:10px; font-weight:800; color:#f8fafc; text-align:center; letter-spacing:0.3px;">
+            <div style="background:rgba(5,8,17,0.94); border-top:1px solid rgba(255,255,255,0.14); padding:4px 12px; font-size:11px; font-weight:800; color:#f8fafc; text-align:center; letter-spacing:0.3px;">
               ${tickerText}
             </div>
           </div>
@@ -1791,21 +2226,143 @@
 
     function renderOnAirGraphicCard(tourney, analytics, design) {
       const mode = state.activeGraphicPopup;
+      const m = state.liveMatch;
+
+      // 0. PLAYER OF THE MATCH (POTM) BROADCAST CARD
+      if (mode === 'potm') {
+        const potmData = computeMatchPotm(tourney);
+        const potm = potmData.leader;
+        if (!potm) return '';
+        const st = potm.matchStats || {};
+        return `
+          <div style="background:linear-gradient(135deg,#090d16,#172554,#090d16); border:2.5px solid #38bdf8; border-radius:14px; padding:12px 15px; width:100%; max-width:460px; box-shadow:0 18px 45px rgba(0,0,0,0.92);">
+            <div class="between">
+              <span class="sec-tag" style="color:#38bdf8; font-size:11px;">🏅 PLAYER OF THE MATCH (POTM)</span>
+              <span class="pill" style="background:#38bdf8; color:#090d16;">${tourney.name.toUpperCase()}</span>
+            </div>
+            <div class="row gap-12" style="margin-top:8px;">
+              <div class="avatar" style="width:56px; height:56px; border-color:#38bdf8; font-size:18px;">
+                ${potm.photo ? `<img src="${potm.photo}"/>` : potm.name.slice(0,2).toUpperCase()}
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:19px; font-weight:900; color:#fff;">${potm.name} <span style="font-size:12px; color:#fbbf24;">(${potm.teamShort})</span></div>
+                <div style="font-size:12px; color:#e2e8f0; margin-top:2px;">
+                  Bat: <b>${st.runs || 0}(${st.balls || 0})</b> • Bowl: <b>${st.wickets || 0}-${st.runsConceded || 0}</b> • Catch: <b>${st.catches || 0}</b>
+                </div>
+                <div style="font-size:12px; font-weight:900; color:#34d399; margin-top:3px;">MATCH IMPACT: ${potm.matchPoints} PTS</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 1. CURRENT PARTNERSHIP BROADCAST CARD
+      if (mode === 'partnership') {
+        const p = m.partnership || { runs: 0, balls: 0, bat1Id: m.strikerId, bat1Runs: 0, bat1Balls: 0, bat2Id: m.nonStrikerId, bat2Runs: 0, bat2Balls: 0 };
+        const b1 = getPlayerById(tourney, p.bat1Id || m.strikerId)?.player;
+        const b2 = getPlayerById(tourney, p.bat2Id || m.nonStrikerId)?.player;
+        const total = Math.max(1, p.runs);
+        const pct1 = Math.round((p.bat1Runs / total) * 100);
+        const pct2 = 100 - pct1;
+
+        return `
+          <div style="background:rgba(9,13,22,0.96); border:2.5px solid #fbbf24; border-radius:14px; padding:12px 15px; width:100%; max-width:460px; box-shadow:0 18px 45px rgba(0,0,0,0.9);">
+            <div class="between" style="margin-bottom:6px;">
+              <span class="sec-tag" style="font-size:11px;">🤝 CURRENT PARTNERSHIP</span>
+              <span style="font-size:18px; font-weight:900; color:#fbbf24;">${p.runs} RUNS <span style="font-size:12px; color:#cbd5e1;">(${p.balls} Balls)</span></span>
+            </div>
+
+            <div class="between" style="font-size:14px; font-weight:900; color:#fff; margin-bottom:5px;">
+              <div>${b1?.name || 'Batter 1'}: <span style="color:#38bdf8;">${p.bat1Runs} (${p.bat1Balls})</span></div>
+              <div>${b2?.name || 'Batter 2'}: <span style="color:#34d399;">${p.bat2Runs} (${p.bat2Balls})</span></div>
+            </div>
+
+            <div style="height:10px; border-radius:999px; overflow:hidden; display:flex; background:#1e293b;">
+              <div style="width:${pct1}%; background:#38bdf8;"></div>
+              <div style="width:${pct2}%; background:#10b981;"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. OVER-BY-OVER TEAM COMPARISON (1ST INNINGS VS 2ND INNINGS)
+      if (mode === 'comparison') {
+        const team1 = getTeamById(tourney, m.inn1TeamId || m.battingTeamId);
+        const team2 = getTeamById(tourney, m.inn2TeamId || m.bowlingTeamId);
+
+        const log1 = [...(m.inn1OverLog || [])];
+        const log2 = [...(m.inn2OverLog || [])];
+
+        const curOv = Math.ceil(m.legalBalls / 6);
+        if (m.legalBalls > 0 && m.legalBalls % 6 !== 0) {
+          if (m.inningsNumber === 1 && !log1.some(x => x.over === curOv)) {
+            log1.push({ over: curOv, runs: m.runs, wickets: m.wickets });
+          } else if (m.inningsNumber === 2 && !log2.some(x => x.over === curOv)) {
+            log2.push({ over: curOv, runs: m.runs, wickets: m.wickets });
+          }
+        }
+
+        const allOvers = Array.from(new Set([...log1.map(x => x.over), ...log2.map(x => x.over)])).sort((a, b) => a - b);
+        const displayOvers = allOvers.length > 6 ? allOvers.slice(-6) : allOvers;
+
+        return `
+          <div style="background:rgba(9,13,22,0.96); border:2.5px solid ${design.accent}; border-radius:14px; padding:11px 14px; width:100%; max-width:480px; box-shadow:0 18px 45px rgba(0,0,0,0.9);">
+            <div class="between" style="margin-bottom:6px;">
+              <span class="sec-tag" style="font-size:11px;">📊 OVER-BY-OVER TEAM COMPARISON</span>
+              <span style="font-size:10px; color:#94a3b8; font-weight:800;">1ST vs 2ND INNINGS</span>
+            </div>
+
+            ${displayOvers.length === 0 ? `
+              <div style="text-align:center; padding:10px; color:#cbd5e1; font-size:12px;">
+                Complete at least 1 over to compare ${team1?.shortName} vs ${team2?.shortName}!
+              </div>
+            ` : `
+              <table>
+                <thead>
+                  <tr>
+                    <th>OVER</th>
+                    <th style="color:#38bdf8;">${team1?.shortName || 'INN 1'}</th>
+                    <th style="color:#fbbf24;">${team2?.shortName || 'INN 2'}</th>
+                    <th>DIFF</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${displayOvers.map(ov => {
+                    const s1 = log1.find(x => x.over === ov);
+                    const s2 = log2.find(x => x.over === ov);
+                    const diff = (s1 && s2) ? (s2.runs - s1.runs) : null;
+                    const diffTxt = diff === null ? '-' : (diff >= 0 ? `+${diff}` : `${diff}`);
+                    const diffCol = diff === null ? '#94a3b8' : (diff >= 0 ? '#34d399' : '#fb7185');
+                    return `
+                      <tr>
+                        <td style="font-weight:900; color:#fff;">After ${ov} Ov</td>
+                        <td style="font-weight:900; color:#38bdf8; font-size:13px;">${s1 ? `${s1.runs}/${s1.wickets}` : '-'}</td>
+                        <td style="font-weight:900; color:#fbbf24; font-size:13px;">${s2 ? `${s2.runs}/${s2.wickets}` : 'Yet to bat'}</td>
+                        <td style="font-weight:900; color:${diffCol};">${diffTxt}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            `}
+          </div>
+        `;
+      }
 
       if (mode === 'mvp') {
         const top = analytics.byMvp[0];
         if (!top) return '';
         return `
-          <div style="background:linear-gradient(135deg,#090d16,#1e293b); border:2px solid #fbbf24; border-radius:14px; padding:10px 14px; width:100%; max-width:430px; box-shadow:0 16px 40px rgba(0,0,0,0.85);">
-            <div class="sec-tag">👑 PLAYER OF THE TOURNAMENT (MVP)</div>
+          <div style="background:linear-gradient(135deg,#090d16,#1e293b); border:2px solid #fbbf24; border-radius:14px; padding:10px 14px; width:100%; max-width:440px; box-shadow:0 16px 40px rgba(0,0,0,0.85);">
+            <div class="sec-tag">👑 PLAYER OF THE TOURNAMENT (POTT / MVP)</div>
             <div class="row gap-12" style="margin-top:6px;">
-              <div class="avatar" style="width:48px; height:48px; border-color:#fbbf24;">
+              <div class="avatar" style="width:50px; height:50px; border-color:#fbbf24;">
                 ${top.photo ? `<img src="${top.photo}"/>` : top.name.slice(0,2).toUpperCase()}
               </div>
               <div>
-                <div style="font-size:16px; font-weight:900; color:#fff;">${top.name} <span style="font-size:11px; color:#fbbf24;">(${top.teamShort})</span></div>
+                <div style="font-size:17px; font-weight:900; color:#fff;">${top.name} <span style="font-size:11px; color:#fbbf24;">(${top.teamShort})</span></div>
                 <div style="font-size:11px; color:#cbd5e1;">Runs: <b>${top.runs}</b> • Wkts: <b>${top.wickets}</b> • 6s: <b>${top.sixes}</b> • Catches: <b>${top.catches}</b></div>
-                <div style="font-size:13px; font-weight:900; color:#34d399; margin-top:2px;">MVP RATING: ${top.mvpPoints} PTS</div>
+                <div style="font-size:13px; font-weight:900; color:#34d399; margin-top:2px;">TOURNAMENT MVP: ${top.mvpPoints} PTS</div>
               </div>
             </div>
           </div>
@@ -1834,13 +2391,14 @@
       }
 
       if (mode === 'summary') {
-        const m = state.liveMatch;
         const topMvp = analytics.byMvp[0];
+        const potm = computeMatchPotm(tourney).leader;
         return `
           <div style="background:linear-gradient(135deg,#090d16,#172554); border:2px solid #fbbf24; border-radius:14px; padding:12px; width:100%; max-width:440px; text-align:center;">
             <div class="sec-tag">🏆 OFFICIAL MATCH SUMMARY</div>
-            <div style="font-size:15px; font-weight:900; color:#fff; margin:4px 0;">${m.resultText || `${m.runs}/${m.wickets} (${formatOvers(m.legalBalls)} Ov)`}</div>
-            ${topMvp ? `<div style="font-size:11px; color:#fbbf24; font-weight:800;">MVP Leader: ${topMvp.name} (${topMvp.mvpPoints} Pts)</div>` : ''}
+            <div style="font-size:16px; font-weight:900; color:#fff; margin:4px 0;">${m.resultText || `${m.runs}/${m.wickets} (${formatOvers(m.legalBalls)} Ov)`}</div>
+            ${potm ? `<div style="font-size:12px; color:#38bdf8; font-weight:800;">Player of the Match: ${potm.name} (${potm.matchPoints} Pts)</div>` : ''}
+            ${topMvp ? `<div style="font-size:12px; color:#fbbf24; font-weight:800;">Tournament MVP: ${topMvp.name} (${topMvp.mvpPoints} Pts)</div>` : ''}
             <div style="font-size:10px; color:#94a3b8; margin-top:3px;">${state.clubName} • ${state.designerCredit}</div>
           </div>
         `;
@@ -1858,7 +2416,7 @@
         <div style="background:rgba(9,13,22,0.95); border:2px solid ${design.accent}; border-radius:14px; padding:9px 12px; width:100%; max-width:420px;">
           <div class="sec-tag" style="margin-bottom:5px;">${cfg.title}</div>
           ${cfg.list.slice(0, 3).map((p, idx) => `
-            <div class="between" style="padding:4px 0; border-bottom:1px solid #1e293b; font-size:12px;">
+            <div class="between" style="padding:4px 0; border-bottom:1px solid #1e293b; font-size:13px;">
               <div class="row gap-6">
                 <span style="font-weight:900; color:#fbbf24;">#${idx + 1}</span>
                 <span style="font-weight:800; color:#fff;">${p.name} (${p.teamShort})</span>
@@ -1882,7 +2440,7 @@
           <div class="between wrap gap-6" style="margin-bottom:8px;">
             <div>
               <div class="sec-tag">SCREEN 3 OF 4 • 18 BROADCAST CUT DESIGNS</div>
-              <div class="sec-title" style="margin:0;">Live TV Overlay & Transparent Links</div>
+              <div class="sec-title" style="margin:0;">Large TV Overlay & Transparent Links</div>
             </div>
             <div class="row gap-6 wrap">
               <button class="btn btn-gold" onclick="copyText('${transparentUrl}', 'Transparent Overlay URL Copied!')">📋 Copy Transparent URL</button>
@@ -1930,20 +2488,59 @@
     }
 
     // =========================================================================
-    // 11. SCREEN 4: AUTOMATIC POTT / MVP, POINTS TABLE, CAPS & BACKUP
+    // 11. SCREEN 4: POTM, POTT / MVP, POINTS TABLE, CAPS & BACKUP
     // =========================================================================
     function renderScreen4(tourney, analytics) {
       const mvp = analytics.byMvp[0];
+      const potmData = computeMatchPotm(tourney);
+      const potm = potmData.leader;
 
       return `
+        <!-- PLAYER OF THE MATCH (POTM) SPOTLIGHT & MANUAL OVERRIDE -->
+        <div class="card" style="border-color:rgba(56,189,248,0.45);">
+          <div class="between wrap gap-6" style="margin-bottom:8px;">
+            <div>
+              <div class="sec-tag" style="color:#38bdf8;">CURRENT MATCH AWARD • AUTO + MANUAL</div>
+              <div class="sec-title" style="margin:0;">🏅 Player of the Match (POTM)</div>
+            </div>
+            <button class="btn btn-blue" onclick="state.activeGraphicPopup='potm'; switchScreen('overlays'); showToast('POTM Live on TV Overlay!');">
+              📺 Show POTM on TV
+            </button>
+          </div>
+
+          ${potm ? `
+            <div class="row gap-12" style="background:#080d1a; border:1px solid rgba(56,189,248,0.4); border-radius:12px; padding:10px; margin-bottom:8px;">
+              <div class="avatar" style="width:52px; height:52px; border-color:#38bdf8; font-size:16px;">
+                ${potm.photo ? `<img src="${potm.photo}"/>` : potm.name.slice(0,2).toUpperCase()}
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:16px; font-weight:900; color:#fff;">${potm.name} <span style="font-size:12px; color:#fbbf24;">(${potm.teamShort})</span></div>
+                <div style="font-size:11px; color:#cbd5e1; margin:2px 0;">
+                  Match Bat: <b>${potm.matchStats?.runs || 0}(${potm.matchStats?.balls || 0})</b> • Bowl: <b>${potm.matchStats?.wickets || 0}-${potm.matchStats?.runsConceded || 0}</b> • Catches: <b>${potm.matchStats?.catches || 0}</b>
+                </div>
+                <div class="pill" style="background:rgba(56,189,248,0.2); color:#7dd3fc;">MATCH IMPACT: ${potm.matchPoints} PTS</div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="row gap-8">
+            <span style="font-size:11px; color:#94a3b8; white-space:nowrap;">Override POTM:</span>
+            <select onchange="state.liveMatch.manualPotmId=this.value; saveState(); showToast('Player of the Match Updated!');">
+              <option value="">Auto-Select Highest Match Points</option>
+              ${potmData.all.map(p => `<option value="${p.id}" ${state.liveMatch.manualPotmId === p.id ? 'selected' : ''}>${p.name} (${p.teamShort}) — ${p.matchPoints} Pts</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- PLAYER OF THE TOURNAMENT (POTT / MVP) SPOTLIGHT -->
         <div class="card card-gold">
           <div class="between wrap gap-6" style="margin-bottom:8px;">
             <div>
-              <div class="sec-tag">SCREEN 4 OF 4 • AUTOMATIC TOURNAMENT AWARDS</div>
+              <div class="sec-tag">SCREEN 4 OF 4 • ${tourney.name.toUpperCase()}</div>
               <div class="sec-title" style="margin:0;">👑 Player of the Tournament (POTT / MVP)</div>
             </div>
             <button class="btn btn-gold" onclick="state.activeGraphicPopup='mvp'; switchScreen('overlays'); showToast('POTT / MVP Live on TV Overlay!');">
-              📺 Show on TV Overlay
+              📺 Show POTT on TV
             </button>
           </div>
 
@@ -1958,7 +2555,7 @@
                   Runs: <b>${mvp.runs}</b> • Wickets: <b>${mvp.wickets}</b> • 6s: <b>${mvp.sixes}</b> • 4s: <b>${mvp.fours}</b> • Catches: <b>${mvp.catches}</b>
                 </div>
                 <div class="pill" style="background:rgba(16,185,129,0.2); color:#34d399; font-size:11px;">
-                  TOTAL MVP POINTS: ${mvp.mvpPoints} PTS
+                  TOURNAMENT MVP POINTS: ${mvp.mvpPoints} PTS
                 </div>
               </div>
             </div>
@@ -2032,7 +2629,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'meghauna_cricket_backup.json';
+      a.download = 'meghauna_swatantrata_senani_cup_backup.json';
       a.click();
       showToast('Backup downloaded!');
     }
@@ -2055,6 +2652,7 @@
       const m = state.liveMatch;
       const analytics = computeTournamentAnalytics(tourney);
       const mvp = analytics.byMvp[0];
+      const potm = computeMatchPotm(tourney).leader;
       const text = [
         '==================================================',
         `${state.clubName} — OFFICIAL MATCH SCORECARD`,
@@ -2064,7 +2662,8 @@
         `Match: ${m.title}`,
         `Score: ${m.runs}/${m.wickets} (${formatOvers(m.legalBalls)} Overs)`,
         `Result: ${m.resultText || 'In Progress'}`,
-        `Player of the Tournament (MVP): ${mvp ? `${mvp.name} (${mvp.mvpPoints} Pts)` : 'N/A'}`,
+        `Player of the Match (POTM): ${potm ? `${potm.name} (${potm.matchPoints} Pts)` : 'N/A'}`,
+        `Player of the Tournament (POTT/MVP): ${mvp ? `${mvp.name} (${mvp.mvpPoints} Pts)` : 'N/A'}`,
         '=================================================='
       ].join('\n');
       const blob = new Blob([text], { type: 'text/plain' });
