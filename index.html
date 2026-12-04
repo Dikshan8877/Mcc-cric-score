@@ -73,7 +73,7 @@
       background-color: #0047bb !important;
     }
 
-    button, input, select {
+    button, input, select, textarea {
       font-family: inherit;
       color: inherit;
     }
@@ -89,7 +89,7 @@
       transform: scale(0.96);
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
@@ -100,7 +100,7 @@
       outline: none;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--gold-light);
     }
 
@@ -203,6 +203,7 @@
       font-size: 12px;
       font-weight: 800;
       text-align: center;
+      text-decoration: none;
     }
 
     .btn-gold { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #090d16; }
@@ -387,7 +388,7 @@
     td { padding: 7px 6px; border-bottom: 1px solid rgba(30, 41, 59, 0.65); }
 
     /* =========================================================================
-       SIGN UP / LOGIN AUTHENTICATION GATE SCREEN
+       SIGN UP / LOGIN & CAPTAIN SQUAD PORTAL SHELL
        ========================================================================= */
     .auth-shell {
       min-height: 100vh;
@@ -395,17 +396,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       background: radial-gradient(circle at top, #172554 0%, #070b14 68%);
     }
 
     .auth-card {
       width: 100%;
-      max-width: 430px;
+      max-width: 470px;
       background: #0f172a;
       border: 1.5px solid rgba(251, 191, 36, 0.45);
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
 
@@ -625,17 +626,20 @@
 
   <script>
     // =========================================================================
-    // 1. MULTI-USER AUTHENTICATION, USER DATA ISOLATION & REAL-TIME SYNC
+    // 1. MULTI-USER AUTHENTICATION, CAPTAIN SQUAD LINK & REAL-TIME SYNC
     // =========================================================================
     const USERS_REGISTRY_KEY = 'mcc_users_registry_v1';
     const CURRENT_SESSION_KEY = 'mcc_current_user_id_v1';
     const ACTIVE_LIVE_BROADCAST_KEY = 'mcc_active_live_broadcast_v1';
+    const CAPTAIN_SQUAD_INBOX_KEY = 'mcc_captain_squad_inbox_v1';
     const LEGACY_KEYS = ['meghauna_cc_ssc_v7', 'meghauna_cc_ssc_v6', 'meghauna_cc_v5'];
 
     const memoryFallback = {};
     let bcChannel = null;
     let lastJsonSnapshot = '';
     let authTabMode = 'signup';
+    let captainPortalDraft = null;
+    let captainSubmittedPayload = null;
 
     try {
       if (typeof BroadcastChannel !== 'undefined') {
@@ -656,6 +660,12 @@
       } catch (e) { return false; }
     }
 
+    function isCaptainSquadUrlMode() {
+      try {
+        return !!getUrlParam('squad');
+      } catch (e) { return false; }
+    }
+
     function safeGetStorage(key) {
       try {
         const val = window.localStorage.getItem(key);
@@ -671,6 +681,34 @@
     function safeRemoveStorage(key) {
       delete memoryFallback[key];
       try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    // Unicode-safe Base64 URL encoding/decoding for Captain Squad Links
+    function encodeSquadToken(obj) {
+      try {
+        const json = JSON.stringify(obj);
+        const utf8Bytes = new TextEncoder().encode(json);
+        let bin = '';
+        utf8Bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeSquadToken(token) {
+      try {
+        if (!token) return null;
+        let b64 = token.trim().replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
     }
 
     function getUsersRegistry() {
@@ -744,7 +782,7 @@
     ];
 
     // =========================================================================
-    // 3. DEFAULT ISOLATED WORKSPACE FACTORY (YEAR-BY-YEAR ARCHIVE READY)
+    // 3. DEFAULT ISOLATED WORKSPACE FACTORY
     // =========================================================================
     function createFreshWorkspace(clubTitle) {
       const currentYear = new Date().getFullYear();
@@ -752,6 +790,7 @@
         clubName: (clubTitle || 'MEGHAUNA CRICKET CLUB').toUpperCase(),
         designerCredit: 'Designed by Dikshan Kumar',
         roomCode: generateDefaultRoomCode(),
+        cloudRelayEndpoint: '',
         clubLogo: '',
         sponsorLogo: '',
         activeScreen: 'scorer',
@@ -762,6 +801,7 @@
         stinger: null,
         activeTournamentId: 't_' + currentYear,
         matchArchive: [],
+        processedSquadSubmissionIds: [],
         tournaments: [
           {
             id: 't_' + currentYear,
@@ -822,14 +862,9 @@
           retiredHurtIds: [],
           manualPotmId: '',
           partnership: {
-            runs: 0,
-            balls: 0,
-            bat1Id: 'p1',
-            bat1Runs: 0,
-            bat1Balls: 0,
-            bat2Id: 'p2',
-            bat2Runs: 0,
-            bat2Balls: 0
+            runs: 0, balls: 0,
+            bat1Id: 'p1', bat1Runs: 0, bat1Balls: 0,
+            bat2Id: 'p2', bat2Runs: 0, bat2Balls: 0
           },
           inn1OverLog: [],
           inn2OverLog: [],
@@ -848,6 +883,7 @@
       parsed.designerCredit = 'Designed by Dikshan Kumar';
       if (!parsed.roomCode) parsed.roomCode = generateDefaultRoomCode();
       if (!Array.isArray(parsed.matchArchive)) parsed.matchArchive = [];
+      if (!Array.isArray(parsed.processedSquadSubmissionIds)) parsed.processedSquadSubmissionIds = [];
       parsed.tournaments.forEach(t => {
         if (!t.year) t.year = new Date().getFullYear();
       });
@@ -914,8 +950,505 @@
       render();
     }
 
-    // Real-time listeners for Cross-Tab / CameraFi / PRISM Live sync
+    // =========================================================================
+    // 4. CAPTAIN SQUAD LINK GENERATOR, PORTAL & AUTO-IMPORT / SYNC ENGINE
+    // =========================================================================
+    function generateCaptainSquadUrl(tourney, team) {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const payload = {
+        r: (state.roomCode || 'MCC101').toUpperCase(),
+        c: state.clubName || 'MEGHAUNA CRICKET CLUB',
+        tn: tourney.name || 'Swatantrata Senani Cup',
+        ty: tourney.year || new Date().getFullYear(),
+        tid: tourney.id,
+        tmid: team.id,
+        tmn: team.name,
+        tms: team.shortName,
+        tmc: team.color || '#2563eb',
+        ep: state.cloudRelayEndpoint || '',
+        ep: state.cloudRelayEndpoint || '',
+        existing: (team.players || []).map(p => ({ n: p.name, r: p.role || 'BAT', cap: !!p.isCap }))
+      };
+      const token = encodeSquadToken(payload);
+      return `${base}?squad=${encodeURIComponent(token)}`;
+    }
+
+    function openCaptainLinkShareModal(teamId) {
+      const tourney = getActiveTournament();
+      const team = getTeamById(tourney, teamId);
+      if (!team) return;
+      const capUrl = generateCaptainSquadUrl(tourney, team);
+      const waMsg = `🏏 *${state.clubName}* — *${tourney.name} (${tourney.year || ''})*\n\nNamaste Captain (*${team.name}*),\nKripya neeche diye gaye link par click karke apni team ke sabhi players ka naam aur role add karke Submit karein:\n\n👉 ${capUrl}\n\n_Designed by Dikshan Kumar_`;
+      const waHref = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" style="border:1.5px solid #38bdf8;">
+            <div class="between" style="margin-bottom:10px;">
+              <div>
+                <div class="sec-tag" style="color:#38bdf8;">📋 CAPTAIN SQUAD ENTRY LINK</div>
+                <div class="sec-title" style="margin:0;">${team.name} (${team.shortName})</div>
+              </div>
+              <button class="btn btn-dark" onclick="closeModal()">✕</button>
+            </div>
+
+            <div style="display:grid; gap:10px; font-size:12px;">
+              <div style="background:#080d1a; border:1px solid #1e293b; border-radius:10px; padding:10px; color:#cbd5e1;">
+                यह लिंक <b>${team.name}</b> के कप्तान को WhatsApp पर भेजें। कप्तान अपने फोन में लिंक खोलकर पूरी प्लेयर लिस्ट भरेगा—और जैसे ही वह वापस भेजेगा या सबमिट करेगा, आपके ऐप में खिलाड़ी ऑटोमैटिक जुड़ जाएंगे।
+              </div>
+
+              <div>
+                <label class="sec-tag">Captain Squad Portal URL</label>
+                <input id="cap-share-url" value="${capUrl}" readonly onclick="this.select()" style="font-size:11px; color:#38bdf8;" />
+              </div>
+
+              <div class="grid-2">
+                <button class="btn btn-gold" style="padding:11px;" onclick="copyText('${capUrl}', 'Captain Link Copied!')">
+                  📋 Copy Link
+                </button>
+                <a class="btn btn-emerald" style="padding:11px;" href="${waHref}" target="_blank" rel="noopener">
+                  📲 Send on WhatsApp
+                </a>
+              </div>
+
+              <button class="btn btn-dark" style="padding:9px;" onclick="closeModal(); window.open('${capUrl}', '_blank');">
+                👀 Preview Captain Form
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openImportSquadModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" style="border:1.5px solid #10b981;">
+            <div class="between" style="margin-bottom:10px;">
+              <div>
+                <div class="sec-tag" style="color:#34d399;">📥 IMPORT CAPTAIN SQUAD</div>
+                <div class="sec-title" style="margin:0;">Paste Captain Return Link or Code</div>
+              </div>
+              <button class="btn btn-dark" onclick="closeModal()">✕</button>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div style="font-size:12px; color:#cbd5e1;">
+                कप्तान द्वारा WhatsApp पर भेजा गया <b>Return Link</b> या <b>Squad Code</b> नीचे पेस्ट करें—सभी खिलाड़ी सही टीम में अपने-आप जुड़ जाएंगे:
+              </div>
+              <textarea id="import-squad-input" rows="4" placeholder="Paste Captain Return Link (?importSquad=...) or Squad Code here..."></textarea>
+              <button class="btn btn-emerald" style="padding:12px; font-size:13px;" onclick="handleManualSquadCodeImport()">
+                ✅ Auto-Merge Players into Team
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleManualSquadCodeImport() {
+      const raw = (document.getElementById('import-squad-input').value || '').trim();
+      if (!raw) { showToast('Please paste Captain Return Link or Code!'); return; }
+      let token = raw;
+      if (raw.includes('importSquad=')) {
+        try {
+          const urlObj = new URL(raw);
+          token = urlObj.searchParams.get('importSquad') || raw;
+        } catch (e) {
+          const m = raw.match(/importSquad=([^&\s]+)/);
+          if (m) token = decodeURIComponent(m[1]);
+        }
+      }
+      const ok = applyCaptainSquadSubmission(token, true);
+      if (ok) closeModal();
+    }
+
+    function applyCaptainSquadSubmission(tokenOrPayload, showFeedback) {
+      const data = typeof tokenOrPayload === 'string' ? decodeSquadToken(tokenOrPayload) : tokenOrPayload;
+      if (!data || !Array.isArray(data.players) || data.players.length === 0) {
+        if (showFeedback) showToast('Invalid or empty Captain Squad data!');
+        return false;
+      }
+
+      if (data.sid && (state.processedSquadSubmissionIds || []).includes(data.sid)) {
+        if (showFeedback) showToast('This squad submission was already imported!');
+        return true;
+      }
+
+      // Find matching tournament & team (fallback to active tournament & matching team name/id)
+      let tourney = state.tournaments.find(t => t.id === data.tid) || getActiveTournament();
+      let team = (tourney.teams || []).find(tm => tm.id === data.tmid) ||
+                 (tourney.teams || []).find(tm => tm.name.trim().toLowerCase() === (data.tmn || '').trim().toLowerCase());
+
+      if (!team) {
+        // Create the team automatically if it doesn't exist yet
+        const newTeamId = data.tmid || ('team_' + Date.now());
+        team = {
+          id: newTeamId,
+          name: data.tmn || 'New Team',
+          shortName: (data.tms || 'TM').toUpperCase(),
+          color: data.tmc || '#2563eb',
+          logo: '',
+          matches: 0, won: 0, lost: 0, runsScored: 0, oversFaced: 0, runsConceded: 0, oversBowled: 0,
+          players: []
+        };
+        tourney.teams.push(team);
+      }
+
+      let addedCount = 0;
+      let updatedCount = 0;
+
+      data.players.forEach((incoming, idx) => {
+        const cleanName = (incoming.n || '').trim();
+        if (!cleanName) return;
+        const existingPl = (team.players || []).find(p => p.name.trim().toLowerCase() === cleanName.toLowerCase());
+        if (existingPl) {
+          existingPl.role = incoming.r || existingPl.role || 'BAT';
+          existingPl.isCap = !!incoming.cap;
+          existingPl.isWk = existingPl.role === 'WK';
+          updatedCount++;
+        } else {
+          team.players.push({
+            id: 'p_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 999),
+            name: cleanName,
+            role: incoming.r || 'BAT',
+            isCap: !!incoming.cap,
+            isWk: (incoming.r || 'BAT') === 'WK',
+            photo: '',
+            runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, runsConceded: 0, oversBalls: 0, catches: 0
+          });
+          addedCount++;
+        }
+      });
+
+      if (data.sid) {
+        if (!Array.isArray(state.processedSquadSubmissionIds)) state.processedSquadSubmissionIds = [];
+        state.processedSquadSubmissionIds.push(data.sid);
+      }
+
+      tourney.selectedTeamId = team.id;
+      saveState();
+      if (showFeedback) {
+        showToast(`✅ ${team.name}: ${addedCount} added, ${updatedCount} updated!`);
+      }
+      return true;
+    }
+
+    function checkUrlAndInboxForSquadImports() {
+      if (isOverlayUrlMode() || isCaptainSquadUrlMode()) return;
+      if (!getCurrentUserId()) return;
+
+      // 1. Check URL ?importSquad=... parameter
+      const urlImportToken = getUrlParam('importSquad');
+      if (urlImportToken) {
+        const imported = applyCaptainSquadSubmission(urlImportToken, true);
+        if (imported) {
+          try {
+            const cleanUrl = window.location.href.split('?')[0];
+            window.history.replaceState({}, document.title, cleanUrl);
+          } catch (e) {}
+        }
+      }
+
+      // 2. Check Same-Device LocalStorage Captain Inbox
+      const inboxRaw = safeGetStorage(CAPTAIN_SQUAD_INBOX_KEY);
+      if (inboxRaw) {
+        try {
+          const items = JSON.parse(inboxRaw);
+          if (Array.isArray(items) && items.length > 0) {
+            let anyNew = false;
+            items.forEach(item => {
+              if (item && item.sid && !(state.processedSquadSubmissionIds || []).includes(item.sid)) {
+                if (!item.r || item.r === (state.roomCode || '').toUpperCase()) {
+                  if (applyCaptainSquadSubmission(item, false)) anyNew = true;
+                }
+              }
+            });
+            if (anyNew) showToast('📥 Captain Squad Auto-Synced!');
+          }
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 5. CAPTAIN SQUAD ENTRY PORTAL (?squad=...) RENDERER & HANDLERS
+    // =========================================================================
+    function initCaptainPortalDraft() {
+      if (captainPortalDraft) return captainPortalDraft;
+      const rawToken = getUrlParam('squad');
+      const decoded = decodeSquadToken(rawToken) || {
+        r: 'MCC101',
+        c: 'MEGHAUNA CRICKET CLUB',
+        tn: 'Swatantrata Senani Cup',
+        ty: new Date().getFullYear(),
+        tid: '',
+        tmid: '',
+        tmn: 'Your Team',
+        tms: 'TEAM',
+        tmc: '#2563eb',
+        ep: '',
+        existing: []
+      };
+
+      const initialPlayers = (decoded.existing && decoded.existing.length > 0)
+        ? decoded.existing.map(p => ({ n: p.n || '', r: p.r || 'BAT', cap: !!p.cap }))
+        : [{ n: '', r: 'BAT', cap: true }];
+
+      captainPortalDraft = {
+        meta: decoded,
+        players: initialPlayers
+      };
+      return captainPortalDraft;
+    }
+
+    function captainAddSinglePlayer() {
+      const draft = initCaptainPortalDraft();
+      const nameIn = document.getElementById('cap-new-name');
+      const roleIn = document.getElementById('cap-new-role');
+      const capIn = document.getElementById('cap-new-is-cap');
+      const name = (nameIn.value || '').trim();
+      if (!name) { showToast('Enter player name first!'); return; }
+
+      if (capIn.checked) {
+        draft.players.forEach(p => { p.cap = false; });
+      }
+      // Remove empty placeholder row if present
+      draft.players = draft.players.filter(p => p.n.trim() !== '');
+      draft.players.push({ n: name, r: roleIn.value || 'BAT', cap: !!capIn.checked });
+      captainSubmittedPayload = null;
+      render();
+      showToast(`${name} added to squad list!`);
+    }
+
+    function captainBulkAddPlayers() {
+      const draft = initCaptainPortalDraft();
+      const bulkEl = document.getElementById('cap-bulk-text');
+      const raw = (bulkEl.value || '').trim();
+      if (!raw) { showToast('Paste or type player names (one per line)!'); return; }
+
+      const lines = raw.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+      draft.players = draft.players.filter(p => p.n.trim() !== '');
+
+      let added = 0;
+      lines.forEach(line => {
+        if (!draft.players.some(p => p.n.toLowerCase() === line.toLowerCase())) {
+          draft.players.push({ n: line, r: 'BAT', cap: draft.players.length === 0 });
+          added++;
+        }
+      });
+
+      captainSubmittedPayload = null;
+      render();
+      showToast(`${added} players added from list!`);
+    }
+
+    function captainRemovePlayer(idx) {
+      const draft = initCaptainPortalDraft();
+      draft.players.splice(idx, 1);
+      captainSubmittedPayload = null;
+      render();
+    }
+
+    function captainSetRole(idx, role) {
+      const draft = initCaptainPortalDraft();
+      if (draft.players[idx]) draft.players[idx].r = role;
+      captainSubmittedPayload = null;
+    }
+
+    function captainToggleCap(idx) {
+      const draft = initCaptainPortalDraft();
+      draft.players.forEach((p, i) => { p.cap = (i === idx); });
+      captainSubmittedPayload = null;
+      render();
+    }
+
+    function submitCaptainSquadToOrganizer() {
+      const draft = initCaptainPortalDraft();
+      const validPlayers = draft.players.filter(p => (p.n || '').trim() !== '');
+      if (validPlayers.length === 0) {
+        showToast('Please add at least 1 player before submitting!');
+        return;
+      }
+
+      const submission = {
+        sid: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+        r: draft.meta.r || 'MCC101',
+        tid: draft.meta.tid || '',
+        tmid: draft.meta.tmid || '',
+        tmn: draft.meta.tmn || 'Team',
+        tms: draft.meta.tms || 'TM',
+        tmc: draft.meta.tmc || '#2563eb',
+        players: validPlayers.map(p => ({ n: p.n.trim(), r: p.r || 'BAT', cap: !!p.cap }))
+      };
+
+      const returnToken = encodeSquadToken(submission);
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const returnUrl = `${base}?importSquad=${encodeURIComponent(returnToken)}`;
+
+      // 1. Save to LocalStorage Captain Inbox (Auto-syncs immediately if on same device/browser)
+      try {
+        const existingInbox = JSON.parse(safeGetStorage(CAPTAIN_SQUAD_INBOX_KEY) || '[]');
+        existingInbox.push(submission);
+        safeSetStorage(CAPTAIN_SQUAD_INBOX_KEY, JSON.stringify(existingInbox.slice(-25)));
+      } catch (e) {}
+
+      // 2. BroadcastChannel instant push
+      try {
+        if (bcChannel) {
+          bcChannel.postMessage({ type: 'CAPTAIN_SQUAD_SUBMIT', payload: submission });
+        }
+      } catch (e) {}
+
+      // 3. Optional Webhook / Cloud Relay if configured by organizer
+      if (draft.meta.ep && draft.meta.ep.startsWith('http')) {
+        try {
+          fetch(draft.meta.ep, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(submission)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      captainSubmittedPayload = {
+        submission,
+        returnToken,
+        returnUrl
+      };
+      render();
+      showToast('✅ Squad Ready! Tap Send on WhatsApp to update Organizer.');
+    }
+
+    function renderCaptainSquadPortal() {
+      const draft = initCaptainPortalDraft();
+      const meta = draft.meta;
+      const validPlayers = draft.players.filter(p => (p.n || '').trim() !== '');
+
+      let waReturnHref = '#';
+      if (captainSubmittedPayload) {
+        const namesSummary = validPlayers.map((p, i) => `${i + 1}. ${p.n}${p.cap ? ' (C)' : ''} [${p.r}]`).join('\n');
+        const waText = `✅ *SQUAD SUBMITTED — ${meta.tmn} (${meta.tms})*\n🏆 *${meta.tn} (${meta.ty})*\n\n${namesSummary}\n\n👇 *Organizer: Tap this link to Auto-Import Squad into App:*\n${captainSubmittedPayload.returnUrl}\n\n_Designed by Dikshan Kumar_`;
+        waReturnHref = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+      }
+
+      return `
+        <div class="auth-shell" style="justify-content:flex-start; padding-top:16px;">
+          <div class="auth-card" style="max-width:520px;">
+            <div class="row gap-12" style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #1e293b;">
+              <div class="club-badge" style="width:44px; height:44px; font-size:15px;">MCC</div>
+              <div>
+                <div class="sec-tag">${meta.c || 'MEGHAUNA CRICKET CLUB'}</div>
+                <h1 style="font-size:17px; font-weight:900; color:#fff; margin:2px 0;">${meta.tn} (${meta.ty})</h1>
+                <div style="font-size:11px; color:#fbbf24; font-weight:800;">Designed by Dikshan Kumar</div>
+              </div>
+            </div>
+
+            <div class="between" style="background:#080d1a; border:1px solid #334155; border-radius:11px; padding:10px; margin-bottom:12px;">
+              <div>
+                <div class="sec-tag" style="color:#38bdf8;">CAPTAIN SQUAD ENTRY PORTAL</div>
+                <div style="font-size:17px; font-weight:900; color:#fff;">${meta.tmn} <span style="color:#fbbf24;">(${meta.tms})</span></div>
+              </div>
+              <span class="pill" style="background:rgba(16,185,129,0.2); color:#34d399; font-size:11px;">${validPlayers.length} Players</span>
+            </div>
+
+            <!-- Add Player One-by-One -->
+            <div style="background:#080d1a; border:1px solid #1e293b; border-radius:11px; padding:10px; margin-bottom:10px;">
+              <div class="sec-tag" style="margin-bottom:6px;">+ Add Player One-by-One</div>
+              <div class="grid-2" style="margin-bottom:7px;">
+                <input id="cap-new-name" placeholder="Player Full Name" />
+                <select id="cap-new-role">
+                  <option value="BAT">Batsman (BAT)</option>
+                  <option value="BOWL">Bowler (BOWL)</option>
+                  <option value="AR">All-Rounder (AR)</option>
+                  <option value="WK">Wicketkeeper (WK)</option>
+                </select>
+              </div>
+              <div class="between">
+                <label class="row gap-6" style="font-size:12px; color:#cbd5e1;">
+                  <input id="cap-new-is-cap" type="checkbox" style="width:auto;" /> Team Captain (C)
+                </label>
+                <button class="btn btn-blue" onclick="captainAddSinglePlayer()">+ Add Player</button>
+              </div>
+            </div>
+
+            <!-- Bulk Paste Player Names -->
+            <div style="background:#080d1a; border:1px solid #1e293b; border-radius:11px; padding:10px; margin-bottom:12px;">
+              <div class="sec-tag" style="margin-bottom:5px;">⚡ Quick Bulk Paste (एक साथ कई नाम डालें)</div>
+              <textarea id="cap-bulk-text" rows="3" placeholder="हर लाइन में एक खिलाड़ी का नाम लिखें या पेस्ट करें...&#10;जैसे:&#10;Subhash&#10;Sabir&#10;Ankit Verma"></textarea>
+              <button class="btn btn-dark" style="width:100%; margin-top:6px;" onclick="captainBulkAddPlayers()">
+                + Add All Names from List
+              </button>
+            </div>
+
+            <!-- Current Squad Review List -->
+            <div style="margin-bottom:12px;">
+              <div class="sec-tag" style="margin-bottom:6px;">Your Team Squad List (${validPlayers.length})</div>
+              ${validPlayers.length === 0 ? `
+                <div style="text-align:center; padding:12px; color:#94a3b8; font-size:12px; background:#080d1a; border-radius:10px;">
+                  No players added yet. Add players above!
+                </div>
+              ` : `
+                <div style="display:grid; gap:6px; max-height:240px; overflow-y:auto;">
+                  ${draft.players.map((p, idx) => {
+                    if (!p.n.trim()) return '';
+                    return `
+                      <div class="between" style="background:#080d1a; border:1px solid #1e293b; border-radius:9px; padding:6px 8px;">
+                        <div class="row gap-6" style="min-width:0;">
+                          <span style="font-weight:900; color:#fbbf24; font-size:12px;">${idx + 1}.</span>
+                          <span style="font-weight:800; color:#fff; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.n}</span>
+                          ${p.cap ? '<span class="pill" style="background:#fbbf24; color:#090d16;">C</span>' : ''}
+                        </div>
+                        <div class="row gap-4">
+                          <select style="width:72px; padding:3px 5px; font-size:11px;" onchange="captainSetRole(${idx}, this.value)">
+                            <option value="BAT" ${p.r === 'BAT' ? 'selected' : ''}>BAT</option>
+                            <option value="BOWL" ${p.r === 'BOWL' ? 'selected' : ''}>BOWL</option>
+                            <option value="AR" ${p.r === 'AR' ? 'selected' : ''}>AR</option>
+                            <option value="WK" ${p.r === 'WK' ? 'selected' : ''}>WK</option>
+                          </select>
+                          <button class="btn btn-dark" style="padding:4px 6px; font-size:10px; color:#fbbf24;" onclick="captainToggleCap(${idx})" title="Set Captain">C</button>
+                          <button class="btn btn-dark" style="padding:4px 6px; font-size:10px; color:#fb7185;" onclick="captainRemovePlayer(${idx})">✕</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <button class="btn btn-emerald" style="width:100%; padding:13px; font-size:14px;" onclick="submitCaptainSquadToOrganizer()">
+              ✅ Submit Squad to Organizer
+            </button>
+
+            ${captainSubmittedPayload ? `
+              <div style="margin-top:12px; background:rgba(16,185,129,0.12); border:1.5px solid #10b981; border-radius:12px; padding:11px;">
+                <div style="font-weight:900; color:#34d399; font-size:13px; margin-bottom:4px;">
+                  🎉 Squad Ready (${validPlayers.length} Players)!
+                </div>
+                <div style="font-size:11px; color:#e2e8f0; margin-bottom:8px;">
+                  नीचे हरे बटन पर दबाकर WhatsApp पर आयोजक (Organizer) को भेज दें—उनके क्लिक करते ही पूरी लिस्ट ऐप में अपने-आप अपडेट हो जाएगी:
+                </div>
+                <a class="btn btn-emerald" style="width:100%; padding:12px; font-size:13px; margin-bottom:6px;" href="${waReturnHref}" target="_blank" rel="noopener">
+                  📲 Send Back to Organizer on WhatsApp
+                </a>
+                <button class="btn btn-dark" style="width:100%; padding:8px; font-size:11px;" onclick="copyText('${captainSubmittedPayload.returnUrl}', 'Auto-Import Link Copied!')">
+                  📋 Copy Auto-Import Link
+                </button>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:12px; text-align:center; font-size:11px; color:#94a3b8;">
+              <strong style="color:#fbbf24;">Designed by Dikshan Kumar</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Real-time listeners for Cross-Tab / CameraFi / PRISM Live & Captain Squad Sync
     window.addEventListener('storage', function(ev) {
+      if (ev.key === CAPTAIN_SQUAD_INBOX_KEY && !isOverlayUrlMode() && !isCaptainSquadUrlMode()) {
+        checkUrlAndInboxForSquadImports();
+        return;
+      }
       if (!isOverlayUrlMode()) return;
       const roomParam = (getUrlParam('room') || '').toUpperCase();
       const expectedRoomKey = roomParam ? getBroadcastRoomKey(roomParam) : ACTIVE_LIVE_BROADCAST_KEY;
@@ -930,6 +1463,10 @@
 
     if (bcChannel) {
       bcChannel.onmessage = function(ev) {
+        if (ev.data && ev.data.type === 'CAPTAIN_SQUAD_SUBMIT' && ev.data.payload && !isOverlayUrlMode() && !isCaptainSquadUrlMode()) {
+          applyCaptainSquadSubmission(ev.data.payload, true);
+          return;
+        }
         if (!isOverlayUrlMode()) return;
         if (ev.data && ev.data.type === 'SYNC_STATE' && ev.data.payload && ev.data.payload !== lastJsonSnapshot) {
           const roomParam = (getUrlParam('room') || '').toUpperCase();
@@ -958,7 +1495,7 @@
     }, 300);
 
     // =========================================================================
-    // 4. SIGN UP / LOGIN / LOGOUT / RESTORE LEGACY DATA HANDLERS
+    // 6. SIGN UP / LOGIN / LOGOUT / RESTORE LEGACY DATA HANDLERS
     // =========================================================================
     function handleSignUpSubmit(ev) {
       if (ev) ev.preventDefault();
@@ -995,6 +1532,7 @@
 
       state = createFreshWorkspace(clubName);
       saveState();
+      checkUrlAndInboxForSquadImports();
       showToast(`Welcome ${name}! Your isolated club workspace is ready.`);
     }
 
@@ -1018,6 +1556,7 @@
       safeSetStorage(CURRENT_SESSION_KEY, matched.id);
       state = loadInitialState();
       saveState();
+      checkUrlAndInboxForSquadImports();
       showToast(`Welcome back, ${matched.name}!`);
     }
 
@@ -1052,6 +1591,7 @@
         safeSetStorage(CURRENT_SESSION_KEY, adminUser.id);
         state = parsed;
         saveState();
+        checkUrlAndInboxForSquadImports();
         showToast('Previous Meghauna Cricket Club data restored!');
       } catch (e) {
         showToast('Could not restore previous data.');
@@ -1067,13 +1607,13 @@
     }
 
     // =========================================================================
-    // 5. HELPERS, POTM & MULTI-YEAR ALL-TIME COMMENTARY ANALYTICS
+    // 7. HELPERS, POTM & MULTI-YEAR ALL-TIME COMMENTARY ANALYTICS
     // =========================================================================
     function showToast(msg) {
       const root = document.getElementById('toast-root');
       if (!root) return;
       root.innerHTML = `<div class="toast-msg">${msg}</div>`;
-      setTimeout(() => { if (root) root.innerHTML = ''; }, 2400);
+      setTimeout(() => { if (root) root.innerHTML = ''; }, 2500);
     }
 
     function getActiveTournament() {
@@ -1176,7 +1716,6 @@
       return { byMvp, byRuns, byWickets, bySixes, byFours, byCatches, pointsTable };
     }
 
-    // Aggregate All-Time Commentary Records across ALL years & tournaments
     function computeAllTimeRecords() {
       const playerMap = {};
       let highestTeamScore = { runs: 0, wickets: 0, teamName: 'N/A', year: '' };
@@ -1212,11 +1751,7 @@
               playerMap[key] = {
                 name: p.name,
                 teamShort: team.shortName,
-                runs: 0,
-                wickets: 0,
-                sixes: 0,
-                fours: 0,
-                catches: 0
+                runs: 0, wickets: 0, sixes: 0, fours: 0, catches: 0
               };
             }
             playerMap[key].runs += (p.runs || 0);
@@ -1229,22 +1764,18 @@
       });
 
       const list = Object.values(playerMap);
-      const topRuns = [...list].sort((a, b) => b.runs - a.runs)[0] || null;
-      const topWickets = [...list].sort((a, b) => b.wickets - a.wickets)[0] || null;
-      const topSixes = [...list].sort((a, b) => b.sixes - a.sixes)[0] || null;
-
       return {
         totalTournaments: (state.tournaments || []).length,
         totalMatches,
         highestTeamScore,
-        topRuns,
-        topWickets,
-        topSixes
+        topRuns: [...list].sort((a, b) => b.runs - a.runs)[0] || null,
+        topWickets: [...list].sort((a, b) => b.wickets - a.wickets)[0] || null,
+        topSixes: [...list].sort((a, b) => b.sixes - a.sixes)[0] || null
       };
     }
 
     // =========================================================================
-    // 6. MASTER ALL-IN-ONE TV UMPIRE / DRS REVIEW HUB
+    // 8. MASTER ALL-IN-ONE TV UMPIRE / DRS REVIEW HUB
     // =========================================================================
     function openMasterDrsModal() {
       const tourney = getActiveTournament();
@@ -1317,7 +1848,7 @@
     }
 
     // =========================================================================
-    // 7. LIVE SCORING ENGINE (RETIRED HURT, MID-OVER BOWLER CHANGE, FREE HIT)
+    // 9. LIVE SCORING ENGINE (RETIRED HURT, MID-OVER BOWLER CHANGE, FREE HIT)
     // =========================================================================
     function cloneHistorySnapshot() {
       return JSON.stringify({ liveMatch: state.liveMatch, tournaments: state.tournaments, matchArchive: state.matchArchive });
@@ -1751,7 +2282,6 @@
           if (batTeam) batTeam.lost = (batTeam.lost || 0) + 1;
         }
 
-        // Archive Completed Match into Permanent Multi-Year History
         if (!Array.isArray(state.matchArchive)) state.matchArchive = [];
         state.matchArchive.unshift({
           id: 'm_' + Date.now(),
@@ -1778,7 +2308,7 @@
     }
 
     // =========================================================================
-    // 8. IMAGE UPLOADER & MODALS
+    // 10. IMAGE UPLOADER & MODALS
     // =========================================================================
     function handleImageUpload(inputEl, callback) {
       const file = inputEl.files && inputEl.files[0];
@@ -2017,7 +2547,7 @@
     }
 
     // =========================================================================
-    // 9. SIGN UP / LOGIN SCREEN RENDERER
+    // 11. SIGN UP / LOGIN SCREEN RENDERER
     // =========================================================================
     function renderAuthScreen() {
       const hasLegacy = hasLegacyClubData();
@@ -2100,7 +2630,7 @@
     }
 
     // =========================================================================
-    // 10. SCREEN 1: YEAR-BY-YEAR TOURNAMENTS, LOGOS & TEAMS
+    // 12. SCREEN 1: YEAR-BY-YEAR TOURNAMENTS, CAPTAIN SQUAD LINKS & TEAMS
     // =========================================================================
     function renderScreen1(tourney) {
       const selectedTeam = getTeamById(tourney, tourney.selectedTeamId) || tourney.teams[0];
@@ -2163,8 +2693,16 @@
             </div>
 
             <div class="card">
-              <div class="sec-tag">TEAMS MANAGER (${tourney.year || ''} ${tourney.name})</div>
-              <div class="sec-title">Add New Team</div>
+              <div class="between" style="margin-bottom:6px;">
+                <div>
+                  <div class="sec-tag">TEAMS & CAPTAIN SQUAD LINKS</div>
+                  <div class="sec-title" style="margin:0;">Manage Teams</div>
+                </div>
+                <button class="btn btn-emerald" style="padding:6px 9px; font-size:11px;" onclick="openImportSquadModal()">
+                  📥 Import Squad Code
+                </button>
+              </div>
+
               <div class="grid-2" style="margin-bottom:8px;">
                 <input id="team-name" placeholder="Team Full Name" />
                 <input id="team-short" placeholder="Short Code (e.g. MCC)" maxlength="4" />
@@ -2174,24 +2712,37 @@
                 <button class="btn btn-blue" style="flex:1;" onclick="addTeam()">+ Add Team</button>
               </div>
 
-              <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
+              <!-- Team Cards with Direct Captain Squad Link Buttons -->
+              <div style="margin-top:10px; display:grid; gap:6px;">
                 ${tourney.teams.map(t => `
-                  <button class="btn ${t.id === selectedTeam?.id ? 'btn-gold' : 'btn-dark'}" onclick="getActiveTournament().selectedTeamId='${t.id}'; saveState();">
-                    <span style="width:9px; height:9px; border-radius:50%; background:${t.color}; display:inline-block;"></span>
-                    ${t.shortName} (${t.players.length})
-                  </button>
+                  <div class="between" style="background:${t.id === selectedTeam?.id ? 'rgba(251,191,36,0.1)' : '#080d1a'}; border:1px solid ${t.id === selectedTeam?.id ? '#fbbf24' : '#1e293b'}; border-radius:10px; padding:7px 9px;">
+                    <button style="background:transparent; text-align:left; flex:1; display:flex; align-items:center; gap:7px;" onclick="getActiveTournament().selectedTeamId='${t.id}'; saveState();">
+                      <span style="width:10px; height:10px; border-radius:50%; background:${t.color}; flex-shrink:0;"></span>
+                      <div>
+                        <div style="font-weight:900; color:#fff; font-size:13px;">${t.name} <span style="color:#fbbf24;">(${t.shortName})</span></div>
+                        <div style="font-size:10px; color:#94a3b8;">${t.players.length} Players in Squad</div>
+                      </div>
+                    </button>
+                    <button class="btn btn-outline-sky" style="padding:6px 9px; font-size:11px;" onclick="openCaptainLinkShareModal('${t.id}')">
+                      📋 Copy Captain Link
+                    </button>
+                  </div>
                 `).join('')}
               </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="between" style="margin-bottom:8px;">
+            <div class="between wrap gap-6" style="margin-bottom:8px;">
               <div>
                 <div class="sec-tag">SQUAD & PLAYER PHOTOS</div>
-                <div class="sec-title" style="margin:0;">${selectedTeam?.name || 'Team'} Roster</div>
+                <div class="sec-title" style="margin:0;">${selectedTeam?.name || 'Team'} Roster (${selectedTeam?.players.length || 0})</div>
               </div>
-              <span class="pill" style="background:#1e293b; color:#fbbf24;">${selectedTeam?.players.length || 0} Players</span>
+              ${selectedTeam ? `
+                <button class="btn btn-gold" style="padding:6px 9px; font-size:11px;" onclick="openCaptainLinkShareModal('${selectedTeam.id}')">
+                  📲 Send Squad Link to Captain
+                </button>
+              ` : ''}
             </div>
 
             <div style="background:#080d1a; border:1px solid #1e293b; border-radius:10px; padding:8px; margin-bottom:10px;">
@@ -2305,7 +2856,7 @@
     }
 
     // =========================================================================
-    // 11. SCREEN 2: UNIFIED COMPACT SCOREBOARD + MASTER DRS + RETIRED HURT
+    // 13. SCREEN 2: UNIFIED COMPACT SCOREBOARD + MASTER DRS + RETIRED HURT
     // =========================================================================
     function renderScreen2(tourney, m) {
       const batTeam = getTeamById(tourney, m.battingTeamId);
@@ -2320,7 +2871,6 @@
       const rrr = m.target && ballsLeft > 0 ? ((runsNeeded / ballsLeft) * 6).toFixed(2) : '-';
 
       return `
-        <!-- UNIFIED COMPACT SCOREBOARD CARD -->
         <div class="card card-gold" style="padding:10px 11px;">
           <div class="between" style="margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="min-width:0;">
@@ -2353,7 +2903,6 @@
             </div>
           </div>
 
-          <!-- Inline Striker, Non-Striker & Bowler Rows -->
           <div style="display:grid; gap:5px;">
             <div class="inline-player-row striker-highlight">
               <div class="row gap-6">
@@ -2395,7 +2944,6 @@
           </div>
         </div>
 
-        <!-- COMPACT SCORING KEYPAD WITH FREE HIT, RETIRED HURT & MASTER DRS REVIEW -->
         <div class="card" style="padding:10px 11px;">
           <div class="between wrap gap-4" style="margin-bottom:8px;">
             <span class="sec-tag">SCORING KEYPAD</span>
@@ -2451,7 +2999,6 @@
           </div>
         </div>
 
-        <!-- ON-AIR OVERLAY POPUPS -->
         <div class="card" style="padding:10px 11px;">
           <div class="sec-tag" style="margin-bottom:6px;">🎬 ON-AIR TV OVERLAY POPUPS (LIVE SYNC TO CAMERAFI/PRISM)</div>
           <div class="row wrap gap-6" style="margin-bottom:8px;">
@@ -2485,7 +3032,7 @@
     }
 
     // =========================================================================
-    // 12. LARGE & CRISP TV BROADCAST OVERLAY RENDERER
+    // 14. LARGE & CRISP TV BROADCAST OVERLAY RENDERER
     // =========================================================================
     function renderBroadcastOverlayHtml(isCleanFullscreen) {
       const tourney = getActiveTournament();
@@ -2540,7 +3087,6 @@
 
       return `
         <div class="tv-monitor ${bgClass}">
-          <!-- TOP CORNER CLUB & DESIGNER / SPONSOR BUG -->
           <div class="between wrap gap-6">
             <div class="row gap-6" style="background:rgba(9,13,22,0.88); border:1px solid rgba(251,191,36,0.45); padding:5px 12px; border-radius:999px;">
               ${state.clubLogo ? `<img src="${state.clubLogo}" style="width:18px; height:18px; border-radius:50%; object-fit:cover;"/>` : ''}
@@ -2560,12 +3106,10 @@
             `}
           </div>
 
-          <!-- CENTER STINGER OR BROADCAST POPUP CARD -->
           <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:6px 0;">
             ${stingerHtml || popupHtml}
           </div>
 
-          <!-- LARGE, BOLD, EASY-TO-READ LOWER THIRD TV SCOREBUG -->
           <div class="tv-scorebug-wrap">
             ${m.isFreeHit ? `
               <div style="padding-left:14px;">
@@ -2839,7 +3383,7 @@
     }
 
     // =========================================================================
-    // 13. SCREEN 3: 18 TV OVERLAY DESIGN STUDIO
+    // 15. SCREEN 3: 18 TV OVERLAY DESIGN STUDIO
     // =========================================================================
     function renderScreen3() {
       const transparentUrl = getCleanOverlayUrl('transparent');
@@ -2900,7 +3444,7 @@
     }
 
     // =========================================================================
-    // 14. SCREEN 4: POTM, POTT/MVP, ALL-TIME YEARLY COMMENTARY ARCHIVE & BACKUP
+    // 16. SCREEN 4: POTM, POTT/MVP, ALL-TIME YEARLY COMMENTARY ARCHIVE & BACKUP
     // =========================================================================
     function renderScreen4(tourney, analytics) {
       const mvp = analytics.byMvp[0];
@@ -2910,7 +3454,6 @@
       const sortedTournaments = [...state.tournaments].sort((a, b) => (b.year || 2026) - (a.year || 2026));
 
       return `
-        <!-- ALL-TIME & YEAR-BY-YEAR COMMENTARY ARCHIVE DASHBOARD -->
         <div class="card card-gold">
           <div class="between wrap gap-6" style="margin-bottom:8px;">
             <div>
@@ -2953,7 +3496,6 @@
             </div>
           </div>
 
-          <!-- Switch Year / Tournament Archive Selector -->
           <div class="row gap-8">
             <span style="font-size:11px; color:#cbd5e1; font-weight:800; white-space:nowrap;">Inspect Year:</span>
             <select onchange="state.activeTournamentId=this.value; saveState();">
@@ -2962,7 +3504,6 @@
           </div>
         </div>
 
-        <!-- PLAYER OF THE MATCH (POTM) SPOTLIGHT -->
         <div class="card" style="border-color:rgba(56,189,248,0.45);">
           <div class="between wrap gap-6" style="margin-bottom:8px;">
             <div>
@@ -2998,7 +3539,6 @@
           </div>
         </div>
 
-        <!-- PLAYER OF THE TOURNAMENT (POTT / MVP) SPOTLIGHT -->
         <div class="card">
           <div class="between wrap gap-6" style="margin-bottom:8px;">
             <div>
@@ -3076,7 +3616,6 @@
           `).join('')}
         </div>
 
-        <!-- COMPLETED MATCHES HISTORY LOG -->
         <div class="card">
           <div class="sec-tag">📜 COMPLETED MATCHES ARCHIVE</div>
           <div class="sec-title">Match Results Log (${(state.matchArchive || []).length})</div>
@@ -3098,7 +3637,6 @@
           `}
         </div>
 
-        <!-- FULL ACCOUNT BACKUP & RESTORE (ZERO FIREBASE NEEDED) -->
         <div class="card card-gold">
           <div class="sec-tag" style="margin-bottom:6px;">💾 FULL ACCOUNT BACKUP & RESTORE (ZERO SERVER SETUP)</div>
           <div style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">
@@ -3192,7 +3730,7 @@
     }
 
     // =========================================================================
-    // 15. MAIN APP SHELL & BOTTOM NATIVE TAB NAVIGATION
+    // 17. MAIN APP SHELL & BOTTOM NATIVE TAB NAVIGATION
     // =========================================================================
     function switchScreen(screenId) {
       state.activeScreen = screenId;
@@ -3204,7 +3742,7 @@
       const app = document.getElementById('app');
       if (!app) return;
 
-      // 1. TRUE 100% TRANSPARENT BROADCAST OVERLAY MODE (?overlay=1) — BYPASSES LOGIN
+      // 1. TRUE 100% TRANSPARENT BROADCAST OVERLAY MODE (?overlay=1)
       if (isOverlayUrlMode()) {
         const urlBg = getUrlParam('bg');
         document.documentElement.classList.add('overlay-clean-mode');
@@ -3223,14 +3761,20 @@
         document.body.classList.remove('overlay-clean-mode', 'overlay-green-mode', 'overlay-blue-mode');
       }
 
-      // 2. SIGN UP / LOGIN LOCK SCREEN FOR NEW VISITORS
+      // 2. CAPTAIN SQUAD ENTRY PORTAL MODE (?squad=...)
+      if (isCaptainSquadUrlMode()) {
+        app.innerHTML = renderCaptainSquadPortal();
+        return;
+      }
+
+      // 3. SIGN UP / LOGIN LOCK SCREEN FOR NEW VISITORS
       const currentUser = getCurrentUserProfile();
       if (!currentUser) {
         app.innerHTML = renderAuthScreen();
         return;
       }
 
-      // 3. AUTHENTICATED USER'S ISOLATED 4-SCREEN STUDIO
+      // 4. AUTHENTICATED ORGANIZER'S ISOLATED 4-SCREEN STUDIO
       const tourney = getActiveTournament();
       const m = state.liveMatch;
       const analytics = computeTournamentAnalytics(tourney);
@@ -3291,8 +3835,9 @@
       `;
     }
 
-    // Boot Application
+    // Boot Application & Process any Incoming Captain Squad Links
     render();
+    checkUrlAndInboxForSquadImports();
   </script>
 </body>
 </html>
