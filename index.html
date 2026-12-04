@@ -640,6 +640,7 @@
     let authTabMode = 'signup';
     let captainPortalDraft = null;
     let captainSubmittedPayload = null;
+    let pendingTeamDeleteId = null;
 
     try {
       if (typeof BroadcastChannel !== 'undefined') {
@@ -951,7 +952,7 @@
     }
 
     // =========================================================================
-    // 4. CAPTAIN SQUAD LINK GENERATOR, PORTAL & AUTO-IMPORT / SYNC ENGINE
+    // 4. CAPTAIN SQUAD LINK GENERATOR, PORTAL & SMART TEAM MERGE IMPORT
     // =========================================================================
     function generateCaptainSquadUrl(tourney, team) {
       const base = window.location.href.split('?')[0].split('#')[0];
@@ -965,7 +966,6 @@
         tmn: team.name,
         tms: team.shortName,
         tmc: team.color || '#2563eb',
-        ep: state.cloudRelayEndpoint || '',
         ep: state.cloudRelayEndpoint || '',
         existing: (team.players || []).map(p => ({ n: p.name, r: p.role || 'BAT', cap: !!p.isCap }))
       };
@@ -994,7 +994,7 @@
 
             <div style="display:grid; gap:10px; font-size:12px;">
               <div style="background:#080d1a; border:1px solid #1e293b; border-radius:10px; padding:10px; color:#cbd5e1;">
-                यह लिंक <b>${team.name}</b> के कप्तान को WhatsApp पर भेजें। कप्तान अपने फोन में लिंक खोलकर पूरी प्लेयर लिस्ट भरेगा—और जैसे ही वह वापस भेजेगा या सबमिट करेगा, आपके ऐप में खिलाड़ी ऑटोमैटिक जुड़ जाएंगे।
+                यह लिंक <b>${team.name}</b> के कप्तान को WhatsApp पर भेजें। कप्तान अपनी प्लेयर लिस्ट भरकर जब वापस भेजेगा, तो खिलाड़ी सीधे <b>${team.name}</b> के अंदर अपडेट होंगे।
               </div>
 
               <div>
@@ -1033,11 +1033,11 @@
             </div>
             <div style="display:grid; gap:10px;">
               <div style="font-size:12px; color:#cbd5e1;">
-                कप्तान द्वारा WhatsApp पर भेजा गया <b>Return Link</b> या <b>Squad Code</b> नीचे पेस्ट करें—सभी खिलाड़ी सही टीम में अपने-आप जुड़ जाएंगे:
+                कप्तान द्वारा WhatsApp पर भेजा गया <b>Return Link</b> या <b>Squad Code</b> नीचे पेस्ट करें—खिलाड़ी उसी मौजूदा टीम में मर्ज हो जाएंगे:
               </div>
               <textarea id="import-squad-input" rows="4" placeholder="Paste Captain Return Link (?importSquad=...) or Squad Code here..."></textarea>
               <button class="btn btn-emerald" style="padding:12px; font-size:13px;" onclick="handleManualSquadCodeImport()">
-                ✅ Auto-Merge Players into Team
+                ✅ Merge Players into Matching Team
               </button>
             </div>
           </div>
@@ -1062,6 +1062,33 @@
       if (ok) closeModal();
     }
 
+    function findMatchingTeamInTournament(tourney, data) {
+      if (!tourney || !Array.isArray(tourney.teams)) return null;
+      const incomingId = (data.tmid || '').trim();
+      const incomingName = (data.tmn || '').trim().toLowerCase();
+      const incomingShort = (data.tms || '').trim().toLowerCase();
+
+      // 1. Exact ID match
+      if (incomingId) {
+        const byId = tourney.teams.find(tm => tm.id === incomingId);
+        if (byId) return byId;
+      }
+
+      // 2. Team Name match (ignoring generic placeholder "Your Team")
+      if (incomingName && incomingName !== 'your team' && incomingName !== 'team') {
+        const byName = tourney.teams.find(tm => (tm.name || '').trim().toLowerCase() === incomingName);
+        if (byName) return byName;
+      }
+
+      // 3. Short Code match (ignoring generic placeholder "TEAM" / "TM")
+      if (incomingShort && incomingShort !== 'team' && incomingShort !== 'tm') {
+        const byShort = tourney.teams.find(tm => (tm.shortName || '').trim().toLowerCase() === incomingShort);
+        if (byShort) return byShort;
+      }
+
+      return null;
+    }
+
     function applyCaptainSquadSubmission(tokenOrPayload, showFeedback) {
       const data = typeof tokenOrPayload === 'string' ? decodeSquadToken(tokenOrPayload) : tokenOrPayload;
       if (!data || !Array.isArray(data.players) || data.players.length === 0) {
@@ -1074,28 +1101,37 @@
         return true;
       }
 
-      // Find matching tournament & team (fallback to active tournament & matching team name/id)
       let tourney = state.tournaments.find(t => t.id === data.tid) || getActiveTournament();
-      let team = (tourney.teams || []).find(tm => tm.id === data.tmid) ||
-                 (tourney.teams || []).find(tm => tm.name.trim().toLowerCase() === (data.tmn || '').trim().toLowerCase());
+      let team = findMatchingTeamInTournament(tourney, data);
 
       if (!team) {
-        // Create the team automatically if it doesn't exist yet
-        const newTeamId = data.tmid || ('team_' + Date.now());
-        team = {
-          id: newTeamId,
-          name: data.tmn || 'New Team',
-          shortName: (data.tms || 'TM').toUpperCase(),
-          color: data.tmc || '#2563eb',
-          logo: '',
-          matches: 0, won: 0, lost: 0, runsScored: 0, oversFaced: 0, runsConceded: 0, oversBowled: 0,
-          players: []
-        };
-        tourney.teams.push(team);
+        // Fallback: if generic "Your Team" came back without matching name/id, merge into currently selected team if available
+        const selected = getTeamById(tourney, tourney.selectedTeamId);
+        const isGeneric = !(data.tmn || '').trim() || ['your team', 'team'].includes((data.tmn || '').trim().toLowerCase());
+        if (isGeneric && selected) {
+          team = selected;
+        } else {
+          const newTeamId = data.tmid || ('team_' + Date.now());
+          team = {
+            id: newTeamId,
+            name: data.tmn || 'New Team',
+            shortName: (data.tms || 'TM').toUpperCase(),
+            color: data.tmc || '#2563eb',
+            logo: '',
+            matches: 0, won: 0, lost: 0, runsScored: 0, oversFaced: 0, runsConceded: 0, oversBowled: 0,
+            players: []
+          };
+          tourney.teams.push(team);
+        }
       }
 
       let addedCount = 0;
       let updatedCount = 0;
+
+      const hasExplicitCaptain = data.players.some(p => !!p.cap);
+      if (hasExplicitCaptain) {
+        (team.players || []).forEach(p => { p.isCap = false; });
+      }
 
       data.players.forEach((incoming, idx) => {
         const cleanName = (incoming.n || '').trim();
@@ -1103,7 +1139,7 @@
         const existingPl = (team.players || []).find(p => p.name.trim().toLowerCase() === cleanName.toLowerCase());
         if (existingPl) {
           existingPl.role = incoming.r || existingPl.role || 'BAT';
-          existingPl.isCap = !!incoming.cap;
+          if (hasExplicitCaptain) existingPl.isCap = !!incoming.cap;
           existingPl.isWk = existingPl.role === 'WK';
           updatedCount++;
         } else {
@@ -1137,7 +1173,6 @@
       if (isOverlayUrlMode() || isCaptainSquadUrlMode()) return;
       if (!getCurrentUserId()) return;
 
-      // 1. Check URL ?importSquad=... parameter
       const urlImportToken = getUrlParam('importSquad');
       if (urlImportToken) {
         const imported = applyCaptainSquadSubmission(urlImportToken, true);
@@ -1149,7 +1184,6 @@
         }
       }
 
-      // 2. Check Same-Device LocalStorage Captain Inbox
       const inboxRaw = safeGetStorage(CAPTAIN_SQUAD_INBOX_KEY);
       if (inboxRaw) {
         try {
@@ -1211,7 +1245,6 @@
       if (capIn.checked) {
         draft.players.forEach(p => { p.cap = false; });
       }
-      // Remove empty placeholder row if present
       draft.players = draft.players.filter(p => p.n.trim() !== '');
       draft.players.push({ n: name, r: roleIn.value || 'BAT', cap: !!capIn.checked });
       captainSubmittedPayload = null;
@@ -1284,21 +1317,18 @@
       const base = window.location.href.split('?')[0].split('#')[0];
       const returnUrl = `${base}?importSquad=${encodeURIComponent(returnToken)}`;
 
-      // 1. Save to LocalStorage Captain Inbox (Auto-syncs immediately if on same device/browser)
       try {
         const existingInbox = JSON.parse(safeGetStorage(CAPTAIN_SQUAD_INBOX_KEY) || '[]');
         existingInbox.push(submission);
         safeSetStorage(CAPTAIN_SQUAD_INBOX_KEY, JSON.stringify(existingInbox.slice(-25)));
       } catch (e) {}
 
-      // 2. BroadcastChannel instant push
       try {
         if (bcChannel) {
           bcChannel.postMessage({ type: 'CAPTAIN_SQUAD_SUBMIT', payload: submission });
         }
       } catch (e) {}
 
-      // 3. Optional Webhook / Cloud Relay if configured by organizer
       if (draft.meta.ep && draft.meta.ep.startsWith('http')) {
         try {
           fetch(draft.meta.ep, {
@@ -1350,7 +1380,6 @@
               <span class="pill" style="background:rgba(16,185,129,0.2); color:#34d399; font-size:11px;">${validPlayers.length} Players</span>
             </div>
 
-            <!-- Add Player One-by-One -->
             <div style="background:#080d1a; border:1px solid #1e293b; border-radius:11px; padding:10px; margin-bottom:10px;">
               <div class="sec-tag" style="margin-bottom:6px;">+ Add Player One-by-One</div>
               <div class="grid-2" style="margin-bottom:7px;">
@@ -1370,7 +1399,6 @@
               </div>
             </div>
 
-            <!-- Bulk Paste Player Names -->
             <div style="background:#080d1a; border:1px solid #1e293b; border-radius:11px; padding:10px; margin-bottom:12px;">
               <div class="sec-tag" style="margin-bottom:5px;">⚡ Quick Bulk Paste (एक साथ कई नाम डालें)</div>
               <textarea id="cap-bulk-text" rows="3" placeholder="हर लाइन में एक खिलाड़ी का नाम लिखें या पेस्ट करें...&#10;जैसे:&#10;Subhash&#10;Sabir&#10;Ankit Verma"></textarea>
@@ -1379,7 +1407,6 @@
               </button>
             </div>
 
-            <!-- Current Squad Review List -->
             <div style="margin-bottom:12px;">
               <div class="sec-tag" style="margin-bottom:6px;">Your Team Squad List (${validPlayers.length})</div>
               ${validPlayers.length === 0 ? `
@@ -1424,7 +1451,7 @@
                   🎉 Squad Ready (${validPlayers.length} Players)!
                 </div>
                 <div style="font-size:11px; color:#e2e8f0; margin-bottom:8px;">
-                  नीचे हरे बटन पर दबाकर WhatsApp पर आयोजक (Organizer) को भेज दें—उनके क्लिक करते ही पूरी लिस्ट ऐप में अपने-आप अपडेट हो जाएगी:
+                  नीचे हरे बटन पर दबाकर WhatsApp पर आयोजक (Organizer) को भेज दें—उनके क्लिक करते ही पूरी लिस्ट <b>${meta.tmn}</b> में अपने-आप अपडेट हो जाएगी:
                 </div>
                 <a class="btn btn-emerald" style="width:100%; padding:12px; font-size:13px; margin-bottom:6px;" href="${waReturnHref}" target="_blank" rel="noopener">
                   📲 Send Back to Organizer on WhatsApp
@@ -2333,8 +2360,78 @@
     }
 
     function closeModal() {
+      pendingTeamDeleteId = null;
       const root = document.getElementById('modal-root');
       if (root) root.innerHTML = '';
+    }
+
+    function openDeleteTeamModal(teamId) {
+      const tourney = getActiveTournament();
+      if (!tourney || (tourney.teams || []).length <= 1) {
+        showToast('At least 1 team is required in a tournament!');
+        return;
+      }
+      const team = (tourney.teams || []).find(t => t.id === teamId);
+      if (!team) return;
+      pendingTeamDeleteId = teamId;
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" style="border:1.5px solid #e11d48;">
+            <div class="between" style="margin-bottom:10px;">
+              <div>
+                <div class="sec-tag" style="color:#fb7185;">🗑️ DELETE TEAM</div>
+                <div class="sec-title" style="margin:0;">Remove ${team.name}?</div>
+              </div>
+              <button class="btn btn-dark" onclick="closeModal()">✕</button>
+            </div>
+            <div style="font-size:12px; color:#cbd5e1; margin-bottom:12px; background:#080d1a; padding:10px; border-radius:10px; border:1px solid #1e293b;">
+              क्या आप <b>${team.name} (${team.shortName})</b> और उसकी <b>${(team.players || []).length} खिलाड़ियों</b> की लिस्ट को इस टूर्नामेंट से हटाना चाहते हैं?
+            </div>
+            <div class="grid-2">
+              <button class="btn btn-dark" style="padding:10px;" onclick="closeModal()">Cancel</button>
+              <button class="btn btn-rose" style="padding:10px;" onclick="confirmDeleteTeam()">🗑️ Yes, Delete Team</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmDeleteTeam() {
+      const teamId = pendingTeamDeleteId;
+      pendingTeamDeleteId = null;
+      const root = document.getElementById('modal-root');
+      if (root) root.innerHTML = '';
+
+      const tourney = getActiveTournament();
+      if (!tourney || !teamId) return;
+      if ((tourney.teams || []).length <= 1) {
+        showToast('At least 1 team must remain!');
+        return;
+      }
+
+      const deletedTeam = tourney.teams.find(t => t.id === teamId);
+      tourney.teams = tourney.teams.filter(t => t.id !== teamId);
+
+      const fallbackTeam = tourney.teams[0];
+      if (tourney.selectedTeamId === teamId) {
+        tourney.selectedTeamId = fallbackTeam ? fallbackTeam.id : '';
+      }
+
+      const m = state.liveMatch;
+      if (m.battingTeamId === teamId) {
+        m.battingTeamId = fallbackTeam.id;
+        m.strikerId = fallbackTeam.players[0]?.id || '';
+        m.nonStrikerId = fallbackTeam.players[1]?.id || '';
+      }
+      if (m.bowlingTeamId === teamId) {
+        const otherBowl = tourney.teams.find(t => t.id !== m.battingTeamId) || fallbackTeam;
+        m.bowlingTeamId = otherBowl.id;
+        m.currentBowlerId = otherBowl.players[0]?.id || '';
+      }
+
+      saveState();
+      showToast(`🗑️ ${deletedTeam?.name || 'Team'} deleted!`);
     }
 
     function openNewMatchModal() {
@@ -2635,6 +2732,7 @@
     function renderScreen1(tourney) {
       const selectedTeam = getTeamById(tourney, tourney.selectedTeamId) || tourney.teams[0];
       const sortedTournaments = [...state.tournaments].sort((a, b) => (b.year || 2026) - (a.year || 2026));
+      const canDeleteTeams = tourney.teams.length > 1;
 
       return `
         <div class="md-grid-2">
@@ -2712,20 +2810,26 @@
                 <button class="btn btn-blue" style="flex:1;" onclick="addTeam()">+ Add Team</button>
               </div>
 
-              <!-- Team Cards with Direct Captain Squad Link Buttons -->
               <div style="margin-top:10px; display:grid; gap:6px;">
                 ${tourney.teams.map(t => `
-                  <div class="between" style="background:${t.id === selectedTeam?.id ? 'rgba(251,191,36,0.1)' : '#080d1a'}; border:1px solid ${t.id === selectedTeam?.id ? '#fbbf24' : '#1e293b'}; border-radius:10px; padding:7px 9px;">
-                    <button style="background:transparent; text-align:left; flex:1; display:flex; align-items:center; gap:7px;" onclick="getActiveTournament().selectedTeamId='${t.id}'; saveState();">
+                  <div class="between gap-6" style="background:${t.id === selectedTeam?.id ? 'rgba(251,191,36,0.1)' : '#080d1a'}; border:1px solid ${t.id === selectedTeam?.id ? '#fbbf24' : '#1e293b'}; border-radius:10px; padding:7px 9px;">
+                    <button style="background:transparent; text-align:left; flex:1; min-width:0; display:flex; align-items:center; gap:7px;" onclick="getActiveTournament().selectedTeamId='${t.id}'; saveState();">
                       <span style="width:10px; height:10px; border-radius:50%; background:${t.color}; flex-shrink:0;"></span>
-                      <div>
-                        <div style="font-weight:900; color:#fff; font-size:13px;">${t.name} <span style="color:#fbbf24;">(${t.shortName})</span></div>
+                      <div style="min-width:0;">
+                        <div style="font-weight:900; color:#fff; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name} <span style="color:#fbbf24;">(${t.shortName})</span></div>
                         <div style="font-size:10px; color:#94a3b8;">${t.players.length} Players in Squad</div>
                       </div>
                     </button>
-                    <button class="btn btn-outline-sky" style="padding:6px 9px; font-size:11px;" onclick="openCaptainLinkShareModal('${t.id}')">
-                      📋 Copy Captain Link
-                    </button>
+                    <div class="row gap-4" style="flex-shrink:0;">
+                      <button class="btn btn-outline-sky" style="padding:6px 8px; font-size:11px;" onclick="openCaptainLinkShareModal('${t.id}')">
+                        📋 Captain Link
+                      </button>
+                      ${canDeleteTeams ? `
+                        <button class="btn btn-dark" style="padding:6px 8px; font-size:11px; color:#fb7185;" onclick="openDeleteTeamModal('${t.id}')" title="Delete Team">
+                          🗑️
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
                 `).join('')}
               </div>
@@ -3742,7 +3846,6 @@
       const app = document.getElementById('app');
       if (!app) return;
 
-      // 1. TRUE 100% TRANSPARENT BROADCAST OVERLAY MODE (?overlay=1)
       if (isOverlayUrlMode()) {
         const urlBg = getUrlParam('bg');
         document.documentElement.classList.add('overlay-clean-mode');
@@ -3761,20 +3864,17 @@
         document.body.classList.remove('overlay-clean-mode', 'overlay-green-mode', 'overlay-blue-mode');
       }
 
-      // 2. CAPTAIN SQUAD ENTRY PORTAL MODE (?squad=...)
       if (isCaptainSquadUrlMode()) {
         app.innerHTML = renderCaptainSquadPortal();
         return;
       }
 
-      // 3. SIGN UP / LOGIN LOCK SCREEN FOR NEW VISITORS
       const currentUser = getCurrentUserProfile();
       if (!currentUser) {
         app.innerHTML = renderAuthScreen();
         return;
       }
 
-      // 4. AUTHENTICATED ORGANIZER'S ISOLATED 4-SCREEN STUDIO
       const tourney = getActiveTournament();
       const m = state.liveMatch;
       const analytics = computeTournamentAnalytics(tourney);
@@ -3835,7 +3935,6 @@
       `;
     }
 
-    // Boot Application & Process any Incoming Captain Squad Links
     render();
     checkUrlAndInboxForSquadImports();
   </script>
